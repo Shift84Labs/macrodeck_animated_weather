@@ -25,3 +25,6 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-03: Template README moved to `docs/template_guide.md`; `README.md` now describes this plugin.
 - 2026-12-03: Spike art format WebP, not GIF: about 5x smaller and no palette banding. Pending the phone check.
 - 2026-12-03: Commits carry no AI co-author trailer, per the template's AGENTS.md. Pending Brent's confirmation.
+- 2026-12-03: Widget is scalable to any tile size and shape (replaces the fixed 3x4 target from the first prompt).
+- 2026-12-03: Design direction (prototype, pending final go-ahead): full-bleed animated sky scene per condition, written as our own canvas code in `tools/sky_scenes/`, with an animated Meteocons (MIT) condition icon on top.
+- 2026-12-03: Background motion at 0.5x of the first prototype, so one seamless loop is 12 s. Rain streaks stay at 1.0x; clouds in rain and storm scenes run at 0.5x like the rest.

@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Animated Weather mockup</title>
+<style>
+body{margin:0;padding:24px;background:#16181d;font-family:"Segoe UI",system-ui,sans-serif;color:#fff}
+h1{font-size:16px;font-weight:600;margin:0 0 4px} p{margin:0 0 16px;color:#9aa3b2;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-bottom:12px}
+.tile{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 2px 8px #0006}
+.tile .sky{position:absolute;inset:0}
+.tile .icon{position:absolute;right:4%;top:4%;width:min(55%,80%);aspect-ratio:1;max-height:62%}
+.tile .icon img{width:100%;height:100%;object-fit:contain}
+.tile .txt{position:absolute;left:7%;top:6%;text-shadow:0 1px 6px #0007}
+.t{font-size:calc(var(--b)*0.28px);font-weight:300;line-height:1}
+.c{font-size:calc(var(--b)*0.085px);opacity:.92;margin-top:4px}
+.fc{position:absolute;left:5%;right:5%;bottom:5%;display:flex;justify-content:space-between;font-size:calc(var(--b)*0.065px);background:#0003;border-radius:12px;padding:3% 3%}
+.fc div{text-align:center} .fc img{width:calc(var(--b)*0.11px);display:block;margin:2px auto}
+.clear-day{background:linear-gradient(180deg,#2f80d8 0%,#6fb3ee 60%,#a9d6f7 100%)}
+.pc-day{background:linear-gradient(180deg,#3d7cc4 0%,#79acd9 65%,#b4d2ea 100%)}
+.rain{background:linear-gradient(180deg,#38475a 0%,#5b6b7f 60%,#7d8a99 100%)}
+.storm-night{background:linear-gradient(180deg,#141a2b 0%,#2a3350 60%,#3d4566 100%)}
+.clear-night{background:linear-gradient(180deg,#0b1230 0%,#1d2a5a 65%,#34457e 100%)}
+.snow{background:linear-gradient(180deg,#6f86a3 0%,#a7b8cc 65%,#d6dfe9 100%)}
+.fog{background:linear-gradient(180deg,#7e8a96 0%,#a3adb6 60%,#c4cbd1 100%)}
+</style></head><body>
+<h1>Layered tile: animated sky scene (ours) + Meteocons animated icon (MIT) + text</h1>
+<p>Same layout at 1x1, 2x1, 2x2 and 4x3 cells (120 px per cell, 12 px gap, deck reference size). Icons are live SMIL SVG here; the plugin would ship them as animated WebP.</p>
+<div style="margin:0 0 16px;font-size:13px;color:#cfd6e0">Background speed (rain streaks stay at 1.00x): <input id="spd" type="range" min="0.15" max="1" step="0.05" value="0.5" style="vertical-align:middle;width:220px"> <b id="spdv">0.50x</b> <span style="color:#9aa3b2">(1.00x = the speed you saw before; seamless loop length at this speed: <b id="loopv">12.0 s</b>)</span></div><div class="row" id="r1"></div><div class="row" id="r2"></div>
+<script src="scenes.js"></script><script>
+const CDN="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/";
+const conds=[["clear-day","clear-day","Clear","72","clear-day"],["pc-day","partly-cloudy-day","Mainly clear","68","partly-day"],["rain","rain","Rain","54","rain-day"],["storm-night","thunderstorms-night-rain","Thunderstorm","61","storm-night"],["clear-night","clear-night","Clear","48","clear-night"],["snow","snow","Snow","29","snow-day"],["fog","fog-day","Fog","45","fog-day"],["overcast","overcast-day","Overcast","52","overcast-day"]];
+const fc=[["Thu","partly-cloudy-day","70/51"],["Fri","rain","58/47"],["Sat","overcast-day","55/44"],["Sun","clear-day","63/45"],["Mon","drizzle","57/49"]];
+const sizes=[[1,1],[2,1],[2,2],[4,3]];
+function tile(c,[w,h]){const W=w*120+(w-1)*12,H=h*120+(h-1)*12,b=Math.min(W,H);const d=document.createElement('div');d.className='tile';d.style.width=W+'px';d.style.height=H+'px';d.style.setProperty('--b',b);
+d.innerHTML=`<canvas class="sky" data-scene="${c[4]}" width="${W*2}" height="${H*2}" style="width:100%;height:100%"></canvas><div class="icon"><img src="${CDN+c[1]}.svg"></div><div class="txt"><div class="t">${c[3]}°</div>${b>=200||W>=200?`<div class="c">${c[2]}</div>`:''}</div>`+(H>=250?`<div class="fc">${fc.map(f=>`<div>${f[0]}<img src="${CDN+f[1]}.svg">${f[2]}</div>`).join('')}</div>`:'');return d;}
+sizes.forEach((s,i)=>document.getElementById('r1').appendChild(tile(conds[[1,3,2,1][i]],s)));
+[0,4,5,6,7,3].forEach(i=>document.getElementById('r2').appendChild(tile(conds[i],[2,2])));
+let speed=0.5,simT=0,realT=0,last=performance.now();function frame(now){simT+=(now-last)/1000*speed;realT+=(now-last)/1000;last=now;const t=simT;document.querySelectorAll('canvas.sky').forEach(cv=>drawScene(cv.dataset.scene,cv.getContext('2d'),cv.width,cv.height,t,realT));requestAnimationFrame(frame);}requestAnimationFrame(frame);const spd=document.getElementById('spd');spd.oninput=()=>{speed=+spd.value;document.getElementById('spdv').textContent=speed.toFixed(2)+'x';document.getElementById('loopv').textContent=(6/speed).toFixed(1)+' s';};
+</script></body></html>
