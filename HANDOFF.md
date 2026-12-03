@@ -13,6 +13,7 @@
 | px | CSS pixels |
 | SDK | Software development kit |
 | TLS | Transport Layer Security |
+| MiB | Mebibyte (1,048,576 bytes) |
 | WSL | Windows Subsystem for Linux |
 
 ## Status (2026-12-03): Stage 2 STOP
@@ -31,19 +32,36 @@ Stage 1 (toolchain) done. Stage 2 (feasibility spike) done except the phone chec
 | Scaling | `cover` crops, `contain` letterboxes onto the tile background, `Zoom` is `scale()` about the centre, `OffsetX/Y` are fractions of the reference box (0.25 x 516 = 129 px) and expose bare background; nothing wraps (`framing_*.png`). |
 | TLS | Port 8193 is plain HTTP, 8194 HTTPS with Macro Deck's own authority (not trusted in WSL). The plugin talks to the loopback-only plugin port from Macro Deck's port file (61004 this run), so no certificate is involved. |
 
+## Design direction (set 2026-12-03, after the spike)
+
+- Scalable widget: any tile size and shape.
+- Layered tile: a full-bleed animated sky scene (our canvas code in `tools/sky_scenes/`), an animated Meteocons
+  condition icon (MIT, vendored in `tools/meteocons/`), then text. Previewed live with `tools/sky_scenes/preview.html`.
+- Speeds: background at 0.5x of the first prototype (12 s seamless loop); rain streaks at 1.0x.
+- Baking: Playwright + headless Chromium in `.venv` steps each scene or SVG frame by frame into animated WebP
+  (`tools/sky_scenes/bake_scenes.py`, `tools/meteocons/bake_icons.py`).
+- Proven on the real deck: baked rain and storm scenes with their icons (`docs/research/deck_baked_*.png`).
+
 ## Findings that shape Stage 4
 
-- WebP over GIF: at 768 x 1032, 48 frames, WebP is 196 KB vs GIF 1.09 MB, and GIF shows palette halos around soft clouds.
-- Art must match the tile aspect. A portrait image on a landscape tile under `cover` is upscaled about 2x and loses most of its height.
-- Registered resources are held in memory and dropped on a Macro Deck restart; the plugin re-registers in `InitializeAsync`, which runs on every new session.
+- WebP over GIF: about 5x smaller, no palette banding.
+- Sample sizes at 768x768: rain 20 fps 1.56 MiB, storm 15 fps q60 1.77 MiB, partly cloudy 0.68 MiB. Icons at
+  384 px: 286 to 498 KiB. All under the 2 MiB per-resource limit.
+- Memory quota: Macro Deck holds registered resources in memory, 48 MiB per plugin. A full set (about 9
+  conditions x day/night x 3 shapes) is about 65 MiB, so either register only what is on screen, or ship the
+  art as a bundled icon pack (served from Macro Deck's icon store, no quota). Decide in Stage 4.
+- Quality: a 768 px scene on a 4x3 tile is upscaled about 1.4x and dark gradients show compression blocks.
+- Bake time: about 3.5 min per icon and 3 to 5 min per scene. Worth speeding up before baking the full set.
+- Registered resources are dropped on a Macro Deck restart; the plugin re-registers in `InitializeAsync`.
 
 ## Notes for the next session
 
 - `run` cannot discover the Windows host from WSL (it reads the port file in Linux `/tmp`). Read `%TEMP%\macro-deck-host.port` on Windows and pass `--host-url http://127.0.0.1:<port>`.
 - Pass an absolute `--state-directory`: a relative one resolves against the build output, where `dotnet clean` would delete the credential.
-- `AW_SPIKE_CYCLE=1` makes the spike tile cycle through four framings every 6 s.
+- `AW_SPIKE_CYCLE=1` makes the spike tile cycle through the rain, partly cloudy and storm samples, 12 s each.
 - Developer Mode can be turned off between test sessions.
 
 ## Next step
 
-Brent: answer the open questions at the Stage 2 STOP, then go-ahead for Stage 3 (weather data).
+Stage 3 (weather data), on Brent's go-ahead. Still open: phone browser check; whether the corrected
+original prompt differs in anything else.

@@ -6,12 +6,12 @@ namespace AnimatedWeather.Spike;
 
 internal static class SkySpikePreviews
 {
-	[UiPreview("Sky spike WebP", Profile = UiPreviewProfiles.Widget)]
-	public static UiElement Webp() =>
+	[UiPreview("Rain", Profile = UiPreviewProfiles.Widget)]
+	public static UiElement Rain() =>
 		SkySpikeView.Build(SkySpikeSettings.Default, UiWidgetSafeArea.LengthFor(UiWidgetSafeArea.DefaultCornerRadius));
 
-	[UiPreview("Sky spike GIF", Profile = UiPreviewProfiles.Widget)]
-	public static UiElement Gif() =>
-		SkySpikeView.Build(SkySpikeSettings.Default with { Format = "gif" },
+	[UiPreview("Storm", Profile = UiPreviewProfiles.Widget)]
+	public static UiElement Storm() =>
+		SkySpikeView.Build(SkySpikeSettings.Default with { Scene = "storm" },
 			UiWidgetSafeArea.LengthFor(UiWidgetSafeArea.DefaultCornerRadius));
 }

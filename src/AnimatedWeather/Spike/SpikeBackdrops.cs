@@ -5,18 +5,26 @@ using MacroDeck.Ui.Runtime;
 namespace AnimatedWeather.Spike;
 
 /// <summary>
-/// Stage 2 spike: the two encodings of one animated sky, registered with Macro Deck once per session.
-/// Registered handles live in states so a widget opened before registration finishes still picks them up.
+/// Stage 2 spike: baked sample scenes and Meteocons icons, registered with Macro Deck once per session.
+/// Handles live in states so a widget opened before registration finishes still picks them up.
 /// </summary>
 internal static class SpikeBackdrops
 {
-	internal static readonly UiState<UiResource?> Gif = new(null);
-	internal static readonly UiState<UiResource?> Webp = new(null);
+	private static readonly string[] _names =
+	[
+		"scene_rain_day", "scene_partly_day", "scene_storm_night",
+		"icon_rain", "icon_partly_cloudy_day", "icon_thunderstorms_night_rain",
+	];
+
+	internal static readonly IReadOnlyDictionary<string, UiState<UiResource?>> Art =
+		_names.ToDictionary(name => name, _ => new UiState<UiResource?>(null));
 
 	internal static async Task RegisterAsync(IUiResourceRegistry resources, CancellationToken cancellationToken)
 	{
-		Gif.Value = await resources.RegisterAsync("spike-sky-gif", ReadArt("spike_sky.gif"), "image/gif", cancellationToken);
-		Webp.Value = await resources.RegisterAsync("spike-sky-webp", ReadArt("spike_sky.webp"), "image/webp", cancellationToken);
+		foreach (var name in _names)
+		{
+			Art[name].Value = await resources.RegisterAsync(name.Replace('_', '-'), ReadArt(name + ".webp"), "image/webp", cancellationToken);
+		}
 	}
 
 	private static byte[] ReadArt(string fileName)

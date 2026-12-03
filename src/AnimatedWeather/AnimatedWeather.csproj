@@ -40,7 +40,7 @@
 
     <!-- Generated sky art, embedded so the plugin never depends on files next to the executable. -->
     <ItemGroup>
-        <EmbeddedResource Include="Art\**\*.gif;Art\**\*.webp" />
+        <EmbeddedResource Include="Art\**\*.webp" />
     </ItemGroup>
 
 </Project>

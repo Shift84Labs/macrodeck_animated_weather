@@ -9,6 +9,7 @@ Dated, one line per decision. Newest at the bottom.
 | CLI | Command-line interface (`macrodeck-plugin`) |
 | GIF | Graphics Interchange Format |
 | WebP | Google's WebP image format |
+| SMIL | Synchronized Multimedia Integration Language (SVG animation) |
 | ID | Identifier |
 | MIT | The MIT License |
 | SDK | Software development kit |
@@ -28,3 +29,6 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-03: Widget is scalable to any tile size and shape (replaces the fixed 3x4 target from the first prompt).
 - 2026-12-03: Design direction (prototype, pending final go-ahead): full-bleed animated sky scene per condition, written as our own canvas code in `tools/sky_scenes/`, with an animated Meteocons (MIT) condition icon on top.
 - 2026-12-03: Background motion at 0.5x of the first prototype, so one seamless loop is 12 s. Rain streaks stay at 1.0x; clouds in rain and storm scenes run at 0.5x like the rest.
+- 2026-12-03: Art source changes from procedural-only to: our own canvas sky scenes (`tools/sky_scenes/`) plus Meteocons condition icons (MIT, v3.0.0-next.10, vendored in `tools/meteocons/`, credited in THIRD_PARTY_NOTICES.md). Approved by Brent.
+- 2026-12-03: Art is baked to animated WebP with Playwright 1.65.3 and headless Chromium in the project venv (build-time only, never shipped). rlottie-python was rejected: it rendered Meteocons Lottie files as still frames.
+- 2026-12-03: Sample bake sizes at 768x768: rain 20 fps 1.56 MiB, storm 15 fps quality 60 1.77 MiB, partly cloudy 15 fps 0.68 MiB; icons 384x384 20 fps 286 to 498 KiB. All under the 2 MiB per-resource limit.

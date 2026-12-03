@@ -28,7 +28,7 @@ condition, published through the Macro Deck Creator Portal so it installs from t
 
 Target tile, matching the built-in Weather widget as Brent uses it today:
 
-- Scalable widget, compact style: animated condition icon, temperature, condition text, 5-day forecast,
+- Scalable to any tile size and shape. Compact style: animated condition icon, temperature, condition text, 5-day forecast,
   no location label.
 - Day and night variants.
 - Location is a per-widget setting with no hardcoded default.
@@ -41,8 +41,8 @@ Target tile, matching the built-in Weather widget as Brent uses it today:
 | GitHub account | Shift84Labs (`gh` is logged in as it) |
 | Package ID | `io.github.shift84labs.macrodeck-animated-weather` (the manifest pattern bans `_`). Permanent once the Creator Portal project exists: confirm with Brent before that step. |
 | Repository | `Shift84Labs/macrodeck_animated_weather`, private until just before the Creator Portal connects it |
-| License | MIT, for code and art |
-| Art | Drawn procedurally by a generator script in this repo. No third-party images. |
+| License | MIT, for code and our art; Meteocons icons are MIT by Bas Milius |
+| Art | Our own canvas sky scenes (`tools/sky_scenes/`) plus Meteocons icons (MIT, credited in THIRD_PARTY_NOTICES.md). Baked to animated WebP with Playwright. No other third-party images. |
 | Release path | Testers first (Brent plus up to 10 invited accounts). Public review only after a week of daily use. An approved version cannot change, and a Package ID stays taken after unlisting. |
 | Dev setup | .NET SDK, CLI and repo in WSL (Ubuntu 24.04). Test Macro Deck on the Windows host. |
 
