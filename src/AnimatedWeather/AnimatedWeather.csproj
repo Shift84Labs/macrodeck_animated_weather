@@ -38,4 +38,9 @@
         <Content Include="Assets\icon.svg" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
+    <!-- Generated sky art, embedded so the plugin never depends on files next to the executable. -->
+    <ItemGroup>
+        <EmbeddedResource Include="Art\**\*.gif;Art\**\*.webp" />
+    </ItemGroup>
+
 </Project>

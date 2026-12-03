@@ -31,4 +31,10 @@
   <data name="Actions.LogMessage.Message.Placeholder" xml:space="preserve">
     <value>Hello from my plugin</value>
   </data>
+  <data name="Widgets.SkySpike.Name" xml:space="preserve">
+    <value>Animated Weather (spike)</value>
+  </data>
+  <data name="Widgets.SkySpike.Description" xml:space="preserve">
+    <value>Feasibility test: an animated sky behind sample weather text.</value>
+  </data>
 </root>
