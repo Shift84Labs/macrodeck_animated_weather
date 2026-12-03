@@ -14,9 +14,15 @@
 | SDK | Software development kit |
 | TLS | Transport Layer Security |
 | MiB | Mebibyte (1,048,576 bytes) |
+| WMO | World Meteorological Organization |
 | WSL | Windows Subsystem for Linux |
 
-## Status (2026-12-03): Stage 2 STOP
+## Status (2026-12-03): Stage 3 STOP
+
+Stage 3 (weather data) findings are in `docs/weather_data.md`. Recommendation: Option B, Open-Meteo for
+everything, location per widget. Waiting on Brent's choice.
+
+## Stage 2 (done)
 
 Stage 1 (toolchain) done. Stage 2 (feasibility spike) done except the phone check. Evidence is in
 `docs/stage2_evidence/`.
@@ -63,5 +69,5 @@ Stage 1 (toolchain) done. Stage 2 (feasibility spike) done except the phone chec
 
 ## Next step
 
-Stage 3 (weather data), on Brent's go-ahead. Still open: phone browser check; whether the corrected
-original prompt differs in anything else.
+Brent picks the data option (A or B). Then Stage 4 (animations). Still open: phone browser check; whether
+the corrected original prompt differs in anything else.
