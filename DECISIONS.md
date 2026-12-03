@@ -7,6 +7,8 @@ Dated, one line per decision. Newest at the bottom.
 | Acronym | Meaning |
 | --- | --- |
 | CLI | Command-line interface (`macrodeck-plugin`) |
+| GIF | Graphics Interchange Format |
+| WebP | Google's WebP image format |
 | ID | Identifier |
 | MIT | The MIT License |
 | SDK | Software development kit |
@@ -21,3 +23,5 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-03: Pin `MacroDeckSdkVersion` to 3.1.0. The template's `3.0.0-*` float resolved to 3.0.0, not the newest release.
 - 2026-12-03: Platforms `win-x64` and `linux-x64` only, the two that can be tested on this machine. `osx-arm64` left out until someone can test it.
 - 2026-12-03: Template README moved to `docs/template_guide.md`; `README.md` now describes this plugin.
+- 2026-12-03: Spike art format WebP, not GIF: about 5x smaller and no palette banding. Pending the phone check.
+- 2026-12-03: Commits carry no AI co-author trailer, per the template's AGENTS.md. Pending Brent's confirmation.
