@@ -42,3 +42,5 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-04: Scenes ship in two shapes: square 768x768 and wide 1024x512 (about 50 MiB package). The widget picks the shape closest to the tile's aspect ratio.
 - 2026-12-04: Reduced motion is a per-widget "Animate background" setting (default on); off shows the still frames for scene and icon. A plugin cannot read the client's reduced-motion preference for its own images.
 - 2026-12-04: The unknown-condition icon (Meteocons not-available) is tinted white in the widget so it shows on night skies.
+- 2026-12-04: Heavy-cloud scenes use cached cloud sprites whose undersides fade into the sky (no scalloped bottoms); fair-weather cloud size follows tile area (sqrt of width x height) so wide tiles match square ones.
+- 2026-12-04: Full art set baked into src/AnimatedWeather/Art: scenes/ (20 scenes x square and wide, animated plus still, 80 files) and icons/ (29 icons, animated plus still, 58 files), 40.7 MiB, largest file 1.85 MiB.

@@ -161,7 +161,7 @@ const MOONLIT = { hi: '146,158,196', body: '112,124,162', edge: '84,95,132', bas
 function cumulusLayer(ctx, w, h, t, o) {
   const r = rng(o.seed), span = w * o.spanMul;
   for (let i = 0; i < o.n; i++) {
-    const x0 = r() * span, y = (o.y[0] + r() * (o.y[1] - o.y[0])) * h, s = (.75 + r() * .4) * o.scale * Math.min(w, h);
+    const x0 = r() * span, y = (o.y[0] + r() * (o.y[1] - o.y[0])) * h, s = (.75 + r() * .4) * o.scale * Math.sqrt(w * h);
     const a = o.alpha * (.85 + r() * .15), sp = cumulusSprite(o.seed * 31 + i, s, o.tiers, o.colors);
     const x = ((x0 + span * t / PERIOD) % span) - w * (o.spanMul - 1) / 2;
     ctx.save(); ctx.globalAlpha = a;
@@ -177,6 +177,22 @@ function cumulusLayer(ctx, w, h, t, o) {
 // faster layer, and the loop stays seamless.
 // Clouds are drawn on an offscreen layer, then composited with a light blur so the puffs merge into one
 // soft mass instead of reading as separate circles.
+// A heavy cloud drawn once into a cached sprite (clouds only translate). Its underside dissolves into the sky
+// over the lower part of the cloud, instead of ending in a row of round puff bottoms.
+const cloudSprites = {};
+function cloudSprite(seed, s, alpha, tint, shade) {
+  const key = `${seed}_${Math.round(s)}_${alpha.toFixed(3)}_${tint}`;
+  if (cloudSprites[key]) return cloudSprites[key];
+  const W = Math.ceil(s * 5.8), H = Math.ceil(s * 2.9), ox = W / 2, oy = s * 1.75;
+  const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d');
+  cloud(g, ox, oy, s, alpha, tint, shade, seed);
+  g.globalCompositeOperation = 'destination-out';
+  const fade = g.createLinearGradient(0, oy - s * .05, 0, oy + s * .5);
+  fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(.55, 'rgba(0,0,0,.75)'); fade.addColorStop(1, 'rgba(0,0,0,1)');
+  g.fillStyle = fade; g.fillRect(0, oy - s * .05, W, H);
+  return (cloudSprites[key] = { canvas: c, ox, oy });
+}
+
 const layerCanvases = {};
 function cloudLayer(ctx, w, h, t, o) {
   const key = `${w}x${h}`;
@@ -186,7 +202,11 @@ function cloudLayer(ctx, w, h, t, o) {
   for (let i = 0; i < o.n; i++) {
     const x0 = r() * span, y = (o.y[0] + r() * (o.y[1] - o.y[0])) * h, s = (.6 + r() * .5) * o.scale * Math.min(w, h), seed = o.seed * 31 + i;
     const x = ((x0 + span * t / PERIOD) % span) - w * (o.spanMul - 1) / 2;
-    cloud(oc, x, y, s, o.alpha * (.75 + r() * .25), o.tint, o.shade, seed);
+    const sp = cloudSprite(seed, s, o.alpha * (.75 + r() * .25), o.tint, o.shade);
+    for (const dx of [-span, 0, span]) {
+      const left = x + dx - sp.ox;
+      if (left < w && left + sp.canvas.width > 0) oc.drawImage(sp.canvas, left, y - sp.oy);
+    }
   }
   ctx.save(); ctx.filter = `blur(${Math.max(1, Math.min(w, h) * .012)}px)`; ctx.drawImage(off, 0, 0); ctx.restore();
 }

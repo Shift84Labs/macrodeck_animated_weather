@@ -35,7 +35,12 @@ Stage 4 (animations) samples ready for Brent's review:
   use lit cumulus sprites. New mainly clear day sample 0.34 MiB; clear day 0.24, partly cloudy day 0.59, partly
   cloudy night 0.66 MiB at 768x768, 15 fps.
 
-Open questions for Brent at this STOP: scene shapes (package size), reduced motion, the unknown icon.
+Stage 4 decisions (2026-12-04): square plus wide scenes, per-widget "Animate background" setting, white N/A
+icon, no AI trailer. Full art set baked and committed: `src/AnimatedWeather/Art/scenes/` (80 files) and
+`src/AnimatedWeather/Art/icons/` (58 files), 40.7 MiB, every file under 2 MiB. Rebuild with
+`tools/sky_scenes/bake_scenes.py` and `tools/meteocons/bake_icons.py` (per-scene fps and quality in DECISIONS.md).
+
+Stage 4 is done pending Brent's go-ahead for Stage 5.
 
 ## Stage 2 (done)
 
@@ -84,5 +89,7 @@ Stage 1 (toolchain) done. Stage 2 (feasibility spike) done except the phone chec
 
 ## Next step
 
-After Brent's review: bake the full set, then Stage 5 (the widget). Still open: phone browser check; whether
-the corrected original prompt differs in anything else.
+On Brent's go-ahead: Stage 5 (the widget): layout per tile shape, settings (location search, units, forecast
+days, Animate background), Open-Meteo client with 15 minute cache, register art on demand, remove spike code,
+tests. Also update `tools/sky_scenes/preview.html` to the v2 scene names. Still open: phone browser check;
+whether the corrected original prompt differs in anything else.
