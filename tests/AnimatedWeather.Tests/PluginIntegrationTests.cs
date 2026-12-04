@@ -1,4 +1,6 @@
 using MacroDeck.Plugin.Testing;
+using MacroDeck.Plugin.Testing.Fakes;
+using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 
 namespace AnimatedWeather.Tests;
@@ -13,6 +15,7 @@ public sealed class PluginIntegrationTests
 	private static PluginTestHarness CreateHarness() =>
 		PluginTestHarness.Create(builder => builder
 			.UseLocalization(Strings.LocalizationCatalog)
+			.ConfigureServices((_, services) => services.AddAnimatedWeather())
 			.RegisterIntegration<PluginIntegration>());
 
 	[Test]
@@ -24,30 +27,17 @@ public sealed class PluginIntegrationTests
 	}
 
 	[Test]
-	public async Task The_example_action_writes_the_message_to_the_log()
+	public async Task The_weather_widget_type_is_registered_with_settings()
 	{
 		await using var harness = CreateHarness();
 		await harness.InitializeIntegrationsAsync();
+		var widgetTypes = new FakeWidgetTypeProviderContext();
 
-		var outcome = await harness.Actions.ExecuteAsync(
-			"log-message",
-			new Dictionary<string, object?> { ["message"] = "Hello from a test" });
+		await harness.Services.GetRequiredService<PluginIntegration>().InitializeAsync(widgetTypes);
 
-		Assert.That(outcome.Succeeded, Is.True);
-		Assert.That(harness.Logs.Events.Any(e => e.Message.Contains("Hello from a test")), Is.True);
-	}
-
-	[Test]
-	public async Task The_example_action_fails_when_the_message_is_blank()
-	{
-		await using var harness = CreateHarness();
-		await harness.InitializeIntegrationsAsync();
-
-		var outcome = await harness.Actions.ExecuteAsync(
-			"log-message",
-			new Dictionary<string, object?> { ["message"] = "   " });
-
-		Assert.That(outcome.Succeeded, Is.False);
+		var weather = widgetTypes.WidgetTypes.Values.Single();
+		Assert.That(weather.Id, Is.EqualTo("weather"));
+		Assert.That(weather.HasConfiguration, Is.True);
 	}
 }
 
@@ -72,9 +62,9 @@ public sealed class LocalizationTests
 	}
 
 	[Test]
-	public void The_action_strings_come_from_the_catalog()
+	public void The_widget_strings_come_from_the_catalog()
 	{
-		Assert.That(Strings.LocalizationCatalog.KeysOf("en"), Does.Contain("Actions.LogMessage.Name"));
+		Assert.That(Strings.LocalizationCatalog.KeysOf("en"), Does.Contain("Widgets.Weather.Name"));
 	}
 
 	[Test]

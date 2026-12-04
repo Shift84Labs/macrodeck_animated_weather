@@ -8,6 +8,7 @@ using AnimatedWeather;
 var plugin = MacroDeckPlugin.CreatePlugin(args)
 	.UseMacroDeckLogging()
 	.UseLocalization(Strings.LocalizationCatalog)
+	.ConfigureServices((_, services) => services.AddAnimatedWeather())
 	.RegisterIntegration<PluginIntegration>()
 	.Build();
 

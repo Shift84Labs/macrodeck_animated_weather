@@ -38,6 +38,10 @@
         <Content Include="Assets\icon.svg" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
+    <ItemGroup>
+        <InternalsVisibleTo Include="AnimatedWeather.Tests" />
+    </ItemGroup>
+
     <!-- Generated sky art, embedded so the plugin never depends on files next to the executable. -->
     <ItemGroup>
         <EmbeddedResource Include="Art\**\*.webp" />

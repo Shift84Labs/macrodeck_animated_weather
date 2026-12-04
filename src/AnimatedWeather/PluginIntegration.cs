@@ -1,4 +1,8 @@
-using AnimatedWeather.Spike;
+using System.Globalization;
+using System.Text.Json;
+using AnimatedWeather.Art;
+using AnimatedWeather.Weather;
+using AnimatedWeather.Widget;
 using MacroDeck.Sdk;
 using MacroDeck.Sdk.Actions;
 using MacroDeck.Sdk.Ui;
@@ -10,23 +14,26 @@ using Serilog;
 
 namespace AnimatedWeather;
 
-/// <summary>
-/// The plugin's one integration. Stage 2 spike: one widget type whose backdrop is an animated picture.
-/// </summary>
-public sealed class PluginIntegration : IPluginIntegration, IWidgetTypeProvider, IUiProvider
+/// <summary>The plugin's one integration: the Animated Weather widget type, its tiles and its settings.</summary>
+internal sealed class PluginIntegration : IPluginIntegration, IWidgetTypeProvider, IUiProvider
 {
-	private const string SkySpikeLocalId = "sky-spike";
+	private const string WeatherLocalId = "weather";
 
 	private readonly ILogger _logger;
-	private string? _skySpikeTypeId;
+	private readonly WeatherService _weather;
+	private readonly ArtLibrary _art;
+	private readonly OpenMeteoClient _client;
+	private string? _weatherTypeId;
 
-	public PluginIntegration(ILogger logger)
+	public PluginIntegration(ILogger logger, WeatherService weather, ArtLibrary art, OpenMeteoClient client)
 	{
 		_logger = logger.ForContext<PluginIntegration>();
-		Actions = [new LogMessageAction(logger)];
+		_weather = weather;
+		_art = art;
+		_client = client;
 	}
 
-	public IReadOnlyList<IActionDefinition> Actions { get; }
+	public IReadOnlyList<IActionDefinition> Actions { get; } = [];
 
 	public string ProviderName => "Animated Weather";
 
@@ -34,43 +41,87 @@ public sealed class PluginIntegration : IPluginIntegration, IWidgetTypeProvider,
 	[
 		new UiSurfaceDeclaration { Kind = UiSurfaceKinds.Widget, SessionMode = UiSessionModes.Shared },
 		new UiSurfaceDeclaration { Kind = UiSurfaceKinds.Preview, SessionMode = UiSessionModes.Shared },
+		new UiSurfaceDeclaration { Kind = UiSurfaceKinds.Config, SessionMode = UiSessionModes.Shared },
 	];
 
 	/// <summary>
 	/// Runs once the session is established, and again after a non-resume reconnect or a configuration
-	/// change, so it has to be safe to run repeatedly. Registering the same bytes again costs no upload.
+	/// change, so it has to be safe to run repeatedly.
 	/// </summary>
 	public async Task InitializeAsync(IIntegrationContext context)
 	{
-		await SpikeBackdrops.RegisterAsync(context.UiResources, CancellationToken.None);
-		_logger.Information("Initialized; spike backdrops registered.");
+		_art.Attach(context.UiResources);
+		await _weather.StartAsync(context.Storage, CancellationToken.None).ConfigureAwait(false);
+		_logger.Information("Initialized");
 	}
 
 	public async Task InitializeAsync(IWidgetTypeProviderContext context, CancellationToken cancellationToken = default)
 	{
 		var registration = await context.RegisterWidgetTypeAsync(
 			new WidgetTypeDescriptor(
-				SkySpikeLocalId,
-				Strings.Widgets.SkySpike.Name(),
-				Strings.Widgets.SkySpike.Description(),
-				DefaultData: SkySpikeSettings.DefaultData,
-				DataSchema: SkySpikeSettings.DataSchema),
-			cancellationToken);
-		_skySpikeTypeId = registration.WidgetTypeId;
-		_logger.Information("Registered widget type {WidgetTypeId}", _skySpikeTypeId);
+				WeatherLocalId,
+				Strings.Widgets.Weather.Name(),
+				Strings.Widgets.Weather.Description(),
+				DefaultData: WidgetSettings.DefaultData,
+				DataSchema: WidgetSettings.DataSchema,
+				HasConfiguration: true),
+			cancellationToken).ConfigureAwait(false);
+		_weatherTypeId = registration.WidgetTypeId;
+		_logger.Information("Registered widget type {WidgetTypeId}", _weatherTypeId);
 	}
 
 	public Task<IUiSession?> CreateSessionAsync(UiSessionRequest request, CancellationToken cancellationToken)
 	{
 		var surface = request.Surface;
-		if (_skySpikeTypeId is null || !UiWidgetSurface.IsFor(surface, _skySpikeTypeId))
+		if (_weatherTypeId is null)
 		{
 			return Task.FromResult<IUiSession?>(null);
 		}
 
-		var settings = SkySpikeSettings.Read(UiWidgetSurface.Data(surface));
-		var root = SkySpikeView.Build(settings, UiWidgetSafeArea.For(surface));
-		return Task.FromResult<IUiSession?>(new ViewSession(new UiView(surface, root)));
+		if (UiWidgetSurface.IsConfigurationFor(surface, _weatherTypeId))
+		{
+			var current = WidgetSettings.Read(ConfigData(surface));
+			var config = WeatherConfigView.Build(current, _client, CultureOf(surface));
+			return Task.FromResult<IUiSession?>(new ViewSession(new UiView(surface, config)));
+		}
+
+		if (UiWidgetSurface.IsSampleRequested(surface) && IsWeatherType(surface))
+		{
+			return Task.FromResult<IUiSession?>(TileSession(surface, WidgetSession.ForSample(_art, CultureOf(surface))));
+		}
+
+		if (UiWidgetSurface.IsFor(surface, _weatherTypeId))
+		{
+			var settings = WidgetSettings.Read(UiWidgetSurface.Data(surface));
+			return Task.FromResult<IUiSession?>(TileSession(surface, WidgetSession.ForWidget(settings, _weather, _art, CultureOf(surface))));
+		}
+
+		return Task.FromResult<IUiSession?>(null);
+	}
+
+	private static ViewSession TileSession(UiSurface surface, WidgetSession tile) =>
+		new(new UiView(surface, WeatherView.Build(tile.Model, UiWidgetSafeArea.For(surface))), tile);
+
+	private bool IsWeatherType(UiSurface surface) =>
+		UiWidgetSurface.IsFor(surface, _weatherTypeId!)
+		|| (surface.Attributes is { } attributes
+			&& attributes.TryGetValue(UiWidgetSurfaceAttributes.WidgetType, out var type)
+			&& type.ValueKind == JsonValueKind.String
+			&& type.GetString() == _weatherTypeId);
+
+	private static JsonElement ConfigData(UiSurface surface) =>
+		surface.Attributes is { } attributes && attributes.TryGetValue(UiConfigSurfaceAttributes.WidgetData, out var data) ? data : default;
+
+	private static CultureInfo CultureOf(UiSurface surface)
+	{
+		try
+		{
+			return UiWidgetSurface.Culture(surface) is { Length: > 0 } name ? CultureInfo.GetCultureInfo(name) : CultureInfo.CurrentUICulture;
+		}
+		catch (CultureNotFoundException)
+		{
+			return CultureInfo.CurrentUICulture;
+		}
 	}
 
 	public Task ShutdownAsync() => Task.CompletedTask;

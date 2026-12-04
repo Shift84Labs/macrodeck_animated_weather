@@ -10,10 +10,13 @@ namespace AnimatedWeather;
 internal sealed class ViewSession : IUiSession
 {
 	private readonly UiView _view;
+	private readonly IAsyncDisposable? _owned;
 
-	public ViewSession(UiView view)
+	/// <param name="owned">Disposed with the session, such as a tile's weather subscription.</param>
+	public ViewSession(UiView view, IAsyncDisposable? owned = null)
 	{
 		_view = view;
+		_owned = owned;
 		_view.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
 		_view.HandlerFaulted += (_, fault)
 			=> Faulted?.Invoke(this, new UiSessionFaultedEventArgs(fault.Exception.Message, fault.Exception));
@@ -29,9 +32,12 @@ internal sealed class ViewSession : IUiSession
 
 	public void Dispatch(UiEvent uiEvent) => _view.Dispatch(uiEvent);
 
-	public ValueTask DisposeAsync()
+	public async ValueTask DisposeAsync()
 	{
 		_view.Dispose();
-		return ValueTask.CompletedTask;
+		if (_owned is not null)
+		{
+			await _owned.DisposeAsync().ConfigureAwait(false);
+		}
 	}
 }
