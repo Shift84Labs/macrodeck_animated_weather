@@ -17,10 +17,22 @@
 | WMO | World Meteorological Organization |
 | WSL | Windows Subsystem for Linux |
 
-## Status (2026-12-03): Stage 3 STOP
+## Status (2026-12-04): Stage 4 STOP
 
-Stage 3 (weather data) findings are in `docs/weather_data.md`. Decided 2026-12-04: Option B, Open-Meteo for
-everything, location per widget.
+Stage 3 done: Open-Meteo only, location per widget (`docs/weather_data.md`).
+
+Stage 4 (animations) samples ready for Brent's review:
+
+- Contact sheet, one still per scene with its icon: `docs/stage4_contact_sheet.png` (20 scenes: clear, mainly
+  clear, partly cloudy, overcast, fog, drizzle, rain, snow, thunderstorm, plain fallback; day and night).
+- Animated samples, final baked WebP: `docs/stage4_samples/` (mainly clear day 0.60 MiB, rain night 1.71 MiB,
+  storm day 1.71 MiB). Review page screenshot: `docs/stage4_samples/review_page.jpg`.
+- Scenes: `tools/sky_scenes/scenes.js` (soft parallax clouds, dithered skies, text scrim). Contact sheet:
+  `tools/sky_scenes/contact_sheet.py`. Bakers: `bake_scenes.py`, `tools/meteocons/bake_icons.py` (29 mapped icons
+  vendored, animated and static).
+- Delivery: art embedded, registered on demand (see DECISIONS.md).
+
+Open questions for Brent at this STOP: scene shapes (package size), reduced motion, the unknown icon.
 
 ## Stage 2 (done)
 
@@ -69,5 +81,5 @@ Stage 1 (toolchain) done. Stage 2 (feasibility spike) done except the phone chec
 
 ## Next step
 
-Stage 4 (animations), on Brent's go-ahead. Still open: phone browser check; whether
+After Brent's review: bake the full set, then Stage 5 (the widget). Still open: phone browser check; whether
 the corrected original prompt differs in anything else.

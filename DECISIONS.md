@@ -34,3 +34,6 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-03: Sample bake sizes at 768x768: rain 20 fps 1.56 MiB, storm 15 fps quality 60 1.77 MiB, partly cloudy 15 fps 0.68 MiB; icons 384x384 20 fps 286 to 498 KiB. All under the 2 MiB per-resource limit.
 - 2026-12-04: Weather source is Option B: Open-Meteo only (current conditions and forecast), location per widget. Built-in weather variables are not used.
 - 2026-12-04: Location entry offers a city search through Open-Meteo geocoding (geocoding-api.open-meteo.com), as the built-in does; latitude and longitude also accepted. Attribution "Weather data by Open-Meteo.com" (CC BY 4.0) in README, Store listing and widget settings.
+- 2026-12-04: Art is embedded in the plugin and registered on demand: each widget registers only the scene and icons it shows and releases them when unused. Bundled icon packs rejected for scenes: the icon store serves at most 512 px renditions and would add 50+ skies to the user's icon picker.
+- 2026-12-04: Bakers capture frames as DevTools JPEG q100 (scenes) or fast PNG (icons, transparent) and encode WebP method 4, in parallel. About 10x faster than before; 3 scenes bake in about 2 min.
+- 2026-12-04: Scene budget is per scene: rain 16 fps q65 (night) to 20 fps, storm 15 fps q60, cloud scenes 15 fps q75, all under 2 MiB at 768x768.
