@@ -37,3 +37,4 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-04: Art is embedded in the plugin and registered on demand: each widget registers only the scene and icons it shows and releases them when unused. Bundled icon packs rejected for scenes: the icon store serves at most 512 px renditions and would add 50+ skies to the user's icon picker.
 - 2026-12-04: Bakers capture frames as DevTools JPEG q100 (scenes) or fast PNG (icons, transparent) and encode WebP method 4, in parallel. About 10x faster than before; 3 scenes bake in about 2 min.
 - 2026-12-04: Scene budget is per scene: rain 16 fps q65 (night) to 20 fps, storm 15 fps q60, cloud scenes 15 fps q75, all under 2 MiB at 768x768.
+- 2026-12-04: Clear, mainly clear and partly cloudy scenes use per-pixel cumulus sprites (flat soft base, sunlit or moonlit bulges, noise-roughened edges) after Brent's review; overcast, rain, snow and storm keep the soft blurred cloud layers.

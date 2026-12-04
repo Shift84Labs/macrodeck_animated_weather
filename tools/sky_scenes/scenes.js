@@ -66,6 +66,113 @@ function cloud(ctx, cx, cy, s, alpha, tint, shade, seed) {
   for (const [dx, dy, r] of shape) puff(ctx, cx + dx * s, cy + (dy - .04) * s, r * s * .88, tint, alpha);
 }
 
+// Fair-weather cumulus for the clear, mainly clear and partly cloudy scenes: a flat, soft base under a
+// cauliflower top. Each cloud is rendered once per pixel into a cached sprite (it only translates while the
+// scene runs). The silhouette is a set of puffs roughened by noise; each pixel is lit by the bulge it belongs
+// to, with the sun at the upper right, so the bulges read as rounded towers with shaded seams.
+// `tiers` 2 gives a flat humilis cloud, 3 a taller mediocris. Cloud units: base at y = 0, up is negative.
+function cumulusShape(seed, tiers) {
+  const r = rng(seed), width = 2.5 + r() * .8, peak = .38 + r() * .24;
+  const height = tiers > 2 ? 1.2 + r() * .35 : .5 + r() * .18;
+  const top = (u) => height * Math.pow(Math.max(0, Math.sin(Math.PI * u)), tiers > 2 ? .55 : .7) * (1 - .3 * Math.abs(u - peak));
+  const puffs = [], n = tiers > 2 ? 9 : 8;
+  for (let k = 0; k <= n; k++) {
+    const u = Math.min(.97, Math.max(.03, k / n + (r() - .5) * .05)), ht = top(u);
+    const R = .2 + .3 * (ht / height) + r() * .08;
+    puffs.push([(u - .5) * width, -Math.max(R * .3, ht - R), R]);
+  }
+  for (let k = 0; k < (tiers > 2 ? 7 : 4); k++) {
+    const u = .2 + r() * .6, R = .3 + r() * .15;
+    puffs.push([(u - .5) * width, -Math.min(top(u) - R * .6, Math.max(R * .4, top(u) * (.2 + r() * .4))), R]);
+  }
+  return puffs;
+}
+
+function valueNoise(seed) {
+  const r = rng(seed), N = 64, lat = new Float32Array(N * N);
+  for (let i = 0; i < lat.length; i++) lat[i] = r();
+  const at = (x, y) => lat[((y % N + N) % N) * N + ((x % N + N) % N)];
+  const one = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+    const a = at(xi, yi) + (at(xi + 1, yi) - at(xi, yi)) * sx, b = at(xi, yi + 1) + (at(xi + 1, yi + 1) - at(xi, yi + 1)) * sx;
+    return a + (b - a) * sy;
+  };
+  return (x, y) => (one(x, y) * .5 + one(x * 2.03, y * 2.03) * .25 + one(x * 4.1, y * 4.1) * .15 + one(x * 8.3, y * 8.3) * .1);
+}
+
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const LIGHT = (() => { const v = [.5, -.62, .6], l = Math.hypot(...v); return v.map((x) => x / l); })();
+
+const cumulusSprites = {};
+function cumulusSprite(seed, s, tiers, c) {
+  const key = `${seed}_${Math.round(s)}_${tiers}_${c.hi}`;
+  if (cumulusSprites[key]) return cumulusSprites[key];
+  const puffs = cumulusShape(seed, tiers), noise = valueNoise(seed + 7);
+  const cloudTop = Math.max(...puffs.map(([, y, R]) => R - y));
+  const W = Math.ceil(s * 4), H = Math.ceil(s * (cloudTop + .5)), ox = W / 2, oy = H - s * .25;
+  const stops = [[0, c.base], [.42, c.edge], [.74, c.body], [1, c.hi]].map(([p, col]) => [p, col.split(',').map(Number)]);
+  const shade = (v) => {
+    for (let i = 1; i < stops.length; i++) if (v <= stops[i][0]) {
+      const [p0, a] = stops[i - 1], [p1, b] = stops[i], k = (v - p0) / (p1 - p0);
+      return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+    }
+    return stops[stops.length - 1][1];
+  };
+  const raw = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = raw.getContext('2d');
+  const img = g.createImageData(W, H), d = img.data, fs = new Float32Array(puffs.length);
+  for (let py = 0; py < H; py++) {
+    const uy = (py - oy) / s;
+    if (uy > .06) continue;
+    for (let px = 0; px < W; px++) {
+      const ux = (px - ox) / s;
+      let best = -9;
+      for (let k = 0; k < fs.length; k++) { fs[k] = 1 - Math.hypot(ux - puffs[k][0], uy - puffs[k][1]) / puffs[k][2]; if (fs[k] > best) best = fs[k]; }
+      const n = noise(ux * 2.4 + 50, uy * 2.4 + 50), field = best + (n - .5) * .3;
+      const a = smooth(-.01, .09, field) * smooth(.06, -.03, uy) * (.5 + .5 * smooth(0, .22, -uy));
+      if (a <= 0) continue;
+      // Blend the surface normal of nearby bulges (a soft max), so seams between bulges shade gently.
+      let nx = 0, ny = 0, nz = 0;
+      for (let k = 0; k < fs.length; k++) {
+        if (fs[k] < best - .3) continue;
+        const wgt = Math.exp((fs[k] - best) * 11), [cx, cy, R] = puffs[k];
+        const qx = (ux - cx) / R, qy = (uy - cy) / R;
+        nx += qx * wgt; ny += qy * wgt; nz += Math.sqrt(Math.max(0, 1 - qx * qx - qy * qy)) * wgt;
+      }
+      const len = Math.hypot(nx, ny, nz) || 1;
+      const lam = (nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) / len;
+      const ht = Math.min(1, Math.max(0, -uy / cloudTop));
+      const v = Math.min(1, Math.max(0, .5 * (.5 + .5 * lam) + .42 * ht + .08 + (n - .5) * .22));
+      const [R8, G8, B8] = shade(v), i = (py * W + px) * 4;
+      d[i] = R8; d[i + 1] = G8; d[i + 2] = B8; d[i + 3] = a * 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  // A light blur hides pixel stepping on small sprites and softens the seams between bulges.
+  const out = Object.assign(document.createElement('canvas'), { width: W, height: H }), og = out.getContext('2d');
+  og.filter = `blur(${Math.max(.5, s * .012)}px)`; og.drawImage(raw, 0, 0);
+  return (cumulusSprites[key] = { canvas: out, ox, oy });
+}
+
+const SUNLIT = { hi: '255,255,255', body: '242,246,252', edge: '200,213,232', base: '150,170,200' };
+const MOONLIT = { hi: '146,158,196', body: '112,124,162', edge: '84,95,132', base: '44,52,82' };
+
+// One parallax layer of cumulus. Same lap rule as cloudLayer; each cloud is also drawn one span to either
+// side, so a cloud leaving one edge is already entering the other and nothing pops at the loop point.
+function cumulusLayer(ctx, w, h, t, o) {
+  const r = rng(o.seed), span = w * o.spanMul;
+  for (let i = 0; i < o.n; i++) {
+    const x0 = r() * span, y = (o.y[0] + r() * (o.y[1] - o.y[0])) * h, s = (.75 + r() * .4) * o.scale * Math.min(w, h);
+    const a = o.alpha * (.85 + r() * .15), sp = cumulusSprite(o.seed * 31 + i, s, o.tiers, o.colors);
+    const x = ((x0 + span * t / PERIOD) % span) - w * (o.spanMul - 1) / 2;
+    ctx.save(); ctx.globalAlpha = a;
+    for (const dx of [-span, 0, span]) {
+      const left = x + dx - sp.ox;
+      if (left < w && left + sp.canvas.width > 0) ctx.drawImage(sp.canvas, left, y - sp.oy);
+    }
+    ctx.restore();
+  }
+}
+
 // One parallax layer: each cloud makes exactly one lap of `spanMul` widths per PERIOD, so a wider span is a
 // faster layer, and the loop stays seamless.
 // Clouds are drawn on an offscreen layer, then composited with a light blur so the puffs merge into one
@@ -155,24 +262,27 @@ const DRIZZLE = { n: 90, seed: 71, laps: [2, 3], len: [4, 9], alpha: [.18, .42],
 const STORM_RAIN = { n: 150, seed: 29, laps: [4, 6], len: [12, 30], alpha: [.25, .6], width: 1.5 };
 
 function layers(c, w, h, t, far, near) { if (far) cloudLayer(c, w, h, t, far); if (near) cloudLayer(c, w, h, t, near); }
+function cumulus(c, w, h, t, far, near) { if (far) cumulusLayer(c, w, h, t, far); if (near) cumulusLayer(c, w, h, t, near); }
 
+// Fair-weather scenes: y is the cloud base as a fraction of height. Far layers are smaller, slower and more
+// transparent, which reads as distance against the sky.
 const SCENES = {
   'clear-day': (c, w, h, t) => { sky(c, w, h, PALETTES['clear-day']); sunGlow(c, w, h);
-    layers(c, w, h, t, { n: 2, seed: 3, tint: WHITE, shade: SOFT, alpha: .45, scale: .16, y: [.6, .82], spanMul: 1.6 }); },
+    cumulus(c, w, h, t, { n: 2, seed: 3, colors: SUNLIT, tiers: 2, alpha: .85, scale: .09, y: [.64, .74], spanMul: 1.6 }); },
   'clear-night': (c, w, h, t) => { sky(c, w, h, PALETTES['clear-night']); stars(c, w, h, t, 140, 37);
-    layers(c, w, h, t, { n: 2, seed: 41, tint: '120,135,180', shade: '70,82,120', alpha: .22, scale: .16, y: [.62, .85], spanMul: 1.6 }); },
+    cumulus(c, w, h, t, { n: 2, seed: 41, colors: MOONLIT, tiers: 2, alpha: .9, scale: .09, y: [.64, .74], spanMul: 1.6 }); },
   'mainly-clear-day': (c, w, h, t) => { sky(c, w, h, PALETTES['clear-day']); sunGlow(c, w, h);
-    layers(c, w, h, t, { n: 2, seed: 5, tint: WHITE, shade: SOFT, alpha: .5, scale: .16, y: [.55, .82], spanMul: 1.6 },
-      { n: 1, seed: 6, tint: WHITE, shade: SOFT, alpha: .75, scale: .22, y: [.6, .75], spanMul: 2.4 }); },
+    cumulus(c, w, h, t, { n: 2, seed: 5, colors: SUNLIT, tiers: 2, alpha: .8, scale: .085, y: [.6, .68], spanMul: 1.6 },
+      { n: 1, seed: 6, colors: SUNLIT, tiers: 3, alpha: .97, scale: .13, y: [.74, .78], spanMul: 2.4 }); },
   'mainly-clear-night': (c, w, h, t) => { sky(c, w, h, PALETTES['clear-night']); stars(c, w, h, t, 120, 43);
-    layers(c, w, h, t, { n: 2, seed: 44, tint: '120,135,180', shade: '70,82,120', alpha: .3, scale: .16, y: [.45, .8], spanMul: 1.6 },
-      { n: 1, seed: 45, tint: '130,145,190', shade: '70,82,120', alpha: .45, scale: .22, y: [.3, .6], spanMul: 2.4 }); },
+    cumulus(c, w, h, t, { n: 2, seed: 44, colors: MOONLIT, tiers: 2, alpha: .9, scale: .085, y: [.6, .68], spanMul: 1.6 },
+      { n: 1, seed: 45, colors: MOONLIT, tiers: 3, alpha: .95, scale: .13, y: [.74, .78], spanMul: 2.4 }); },
   'partly-cloudy-day': (c, w, h, t) => { sky(c, w, h, PALETTES['partly-day']);
-    layers(c, w, h, t, { n: 4, seed: 7, tint: WHITE, shade: SOFT, alpha: .55, scale: .2, y: [.45, .8], spanMul: 1.6 },
-      { n: 2, seed: 8, tint: WHITE, shade: SOFT, alpha: .85, scale: .28, y: [.6, .82], spanMul: 2.6 }); },
+    cumulus(c, w, h, t, { n: 4, seed: 7, colors: SUNLIT, tiers: 3, alpha: .85, scale: .11, y: [.58, .7], spanMul: 1.6 },
+      { n: 2, seed: 8, colors: SUNLIT, tiers: 3, alpha: .98, scale: .16, y: [.76, .82], spanMul: 2.6 }); },
   'partly-cloudy-night': (c, w, h, t) => { sky(c, w, h, PALETTES['partly-night']); stars(c, w, h, t, 70, 47);
-    layers(c, w, h, t, { n: 4, seed: 48, tint: '105,118,160', shade: '55,65,100', alpha: .55, scale: .2, y: [.15, .7], spanMul: 1.6 },
-      { n: 2, seed: 49, tint: '115,128,170', shade: '55,65,100', alpha: .7, scale: .3, y: [.35, .8], spanMul: 2.6 }); },
+    cumulus(c, w, h, t, { n: 4, seed: 48, colors: MOONLIT, tiers: 3, alpha: .9, scale: .11, y: [.58, .7], spanMul: 1.6 },
+      { n: 2, seed: 49, colors: MOONLIT, tiers: 3, alpha: .97, scale: .16, y: [.76, .82], spanMul: 2.6 }); },
   'overcast-day': (c, w, h, t) => { sky(c, w, h, PALETTES['overcast-day']);
     layers(c, w, h, t, { n: 9, seed: 11, tint: '205,211,220', shade: '150,158,170', alpha: .8, scale: .3, y: [0, .9], spanMul: 1.6 },
       { n: 3, seed: 12, tint: '190,197,207', shade: '130,138,150', alpha: .85, scale: .4, y: [.2, .85], spanMul: 2.6 }); },
