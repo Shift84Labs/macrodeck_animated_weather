@@ -44,6 +44,7 @@ Target tile, matching the built-in Weather widget as Brent uses it today:
 | License | MIT, for code and our art; Meteocons icons are MIT by Bas Milius |
 | Art | Our own canvas sky scenes (`tools/sky_scenes/`) plus Meteocons icons (MIT, credited in THIRD_PARTY_NOTICES.md). Baked to animated WebP with Playwright. No other third-party images. |
 | Release path | Testers first (Brent plus up to 10 invited accounts). Public review only after a week of daily use. An approved version cannot change, and a Package ID stays taken after unlisting. |
+| Weather source | Open-Meteo only (forecast and geocoding APIs), location per widget, poll at most every 15 min. Credit "Weather data by Open-Meteo.com". |
 | Dev setup | .NET SDK, CLI and repo in WSL (Ubuntu 24.04). Test Macro Deck on the Windows host. |
 
 ## Stages

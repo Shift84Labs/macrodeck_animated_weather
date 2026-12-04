@@ -32,3 +32,5 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-03: Art source changes from procedural-only to: our own canvas sky scenes (`tools/sky_scenes/`) plus Meteocons condition icons (MIT, v3.0.0-next.10, vendored in `tools/meteocons/`, credited in THIRD_PARTY_NOTICES.md). Approved by Brent.
 - 2026-12-03: Art is baked to animated WebP with Playwright 1.65.3 and headless Chromium in the project venv (build-time only, never shipped). rlottie-python was rejected: it rendered Meteocons Lottie files as still frames.
 - 2026-12-03: Sample bake sizes at 768x768: rain 20 fps 1.56 MiB, storm 15 fps quality 60 1.77 MiB, partly cloudy 15 fps 0.68 MiB; icons 384x384 20 fps 286 to 498 KiB. All under the 2 MiB per-resource limit.
+- 2026-12-04: Weather source is Option B: Open-Meteo only (current conditions and forecast), location per widget. Built-in weather variables are not used.
+- 2026-12-04: Location entry offers a city search through Open-Meteo geocoding (geocoding-api.open-meteo.com), as the built-in does; latitude and longitude also accepted. Attribution "Weather data by Open-Meteo.com" (CC BY 4.0) in README, Store listing and widget settings.
