@@ -30,8 +30,16 @@ def capture(page, cdp, svg_text, size, times):
     frames = []
     for t in times:
         page.evaluate(f"() => document.querySelector('svg').setCurrentTime({t})")
-        shot = cdp.send("Page.captureScreenshot", {"format": "png", "optimizeForSpeed": True,
-                        "clip": {"x": 0, "y": 0, "width": size, "height": size, "scale": 1}})
+        # Chromium now and then answers "Unable to capture screenshot" when no frame is ready yet; retry.
+        for attempt in range(5):
+            try:
+                shot = cdp.send("Page.captureScreenshot", {"format": "png", "optimizeForSpeed": True,
+                                "clip": {"x": 0, "y": 0, "width": size, "height": size, "scale": 1}})
+                break
+            except Exception:
+                if attempt == 4:
+                    raise
+                page.wait_for_timeout(200)
         frames.append(Image.open(io.BytesIO(base64.b64decode(shot["data"]))).convert("RGBA"))
     return frames
 

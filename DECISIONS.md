@@ -25,7 +25,7 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-03: Platforms `win-x64` and `linux-x64` only, the two that can be tested on this machine. `osx-arm64` left out until someone can test it.
 - 2026-12-03: Template README moved to `docs/template_guide.md`; `README.md` now describes this plugin.
 - 2026-12-03: Spike art format WebP, not GIF: about 5x smaller and no palette banding. Pending the phone check.
-- 2026-12-03: Commits carry no AI co-author trailer, per the template's AGENTS.md. Pending Brent's confirmation.
+- 2026-12-03: Commits carry no AI co-author trailer, per the template's AGENTS.md. Confirmed by Brent 2026-12-04 (commit 94403b6 has one by mistake; left in local history).
 - 2026-12-03: Widget is scalable to any tile size and shape (replaces the fixed 3x4 target from the first prompt).
 - 2026-12-03: Design direction (prototype, pending final go-ahead): full-bleed animated sky scene per condition, written as our own canvas code in `tools/sky_scenes/`, with an animated Meteocons (MIT) condition icon on top.
 - 2026-12-03: Background motion at 0.5x of the first prototype, so one seamless loop is 12 s. Rain streaks stay at 1.0x; clouds in rain and storm scenes run at 0.5x like the rest.
@@ -38,3 +38,7 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-04: Bakers capture frames as DevTools JPEG q100 (scenes) or fast PNG (icons, transparent) and encode WebP method 4, in parallel. About 10x faster than before; 3 scenes bake in about 2 min.
 - 2026-12-04: Scene budget is per scene: rain 16 fps q65 (night) to 20 fps, storm 15 fps q60, cloud scenes 15 fps q75, all under 2 MiB at 768x768.
 - 2026-12-04: Clear, mainly clear and partly cloudy scenes use per-pixel cumulus sprites (flat soft base, sunlit or moonlit bulges, noise-roughened edges) after Brent's review; overcast, rain, snow and storm keep the soft blurred cloud layers.
+- 2026-12-04: Brent approved the Stage 4 look, including the new fair-weather clouds.
+- 2026-12-04: Scenes ship in two shapes: square 768x768 and wide 1024x512 (about 50 MiB package). The widget picks the shape closest to the tile's aspect ratio.
+- 2026-12-04: Reduced motion is a per-widget "Animate background" setting (default on); off shows the still frames for scene and icon. A plugin cannot read the client's reduced-motion preference for its own images.
+- 2026-12-04: The unknown-condition icon (Meteocons not-available) is tinted white in the widget so it shows on night skies.
