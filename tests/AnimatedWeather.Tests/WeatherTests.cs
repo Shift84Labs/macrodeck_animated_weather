@@ -5,6 +5,8 @@ using AnimatedWeather.Weather;
 using AnimatedWeather.Widget;
 using MacroDeck.Plugin.Testing;
 using MacroDeck.Plugin.Testing.Fakes;
+using MacroDeck.Ui.Model.Surfaces;
+using MacroDeck.Ui.Runtime;
 using NUnit.Framework;
 using Serilog;
 
@@ -57,6 +59,22 @@ public sealed class WmoCodeTests
 		new CurrentWeather(50, code, isDay),
 		Enumerable.Range(0, 8).Select(day => new DailyForecast(new DateOnly(2026, 12, 4).AddDays(day), code, 60, 40)).ToList(),
 		DateTimeOffset.UnixEpoch);
+}
+
+[TestFixture]
+public sealed class WeatherViewTests
+{
+	[Test]
+	public void Every_preview_builds_a_valid_tree()
+	{
+		var surface = new UiSurface { Kind = UiSurfaceKinds.Widget, SessionMode = UiSessionModes.Shared };
+		foreach (var preview in new[] { WeatherPreviews.FiveDays(), WeatherPreviews.NoForecast(), WeatherPreviews.StormNight(), WeatherPreviews.NoLocation() })
+		{
+			using var view = new UiView(surface, preview);
+
+			Assert.That(view.Tree, Is.Not.Null);
+		}
+	}
 }
 
 [TestFixture]

@@ -6,7 +6,7 @@ namespace AnimatedWeather.Widget;
 
 /// <summary>
 /// The weather tile. The client picks a layout from the tile's size and shape (in grid cells), so one tree
-/// serves every size. Text and icon sizes are fractions of the smaller side of the tile's content box.
+/// serves every size; node keys are unique across all variants, as the UI model requires. Text and icon sizes are fractions of the smaller side of the tile's content box.
 /// </summary>
 internal static class WeatherView
 {
@@ -20,7 +20,7 @@ internal static class WeatherView
 		Variants =
 		[
 			new UiResponsiveVariant { MaxWidth = 1.4, MaxHeight = 1.4, Content = Compact(model, padding) },
-			new UiResponsiveVariant { MinAspect = 4.3, Content = Wide(model, padding, 5) },
+			new UiResponsiveVariant { MinAspect = 5.4, Content = Wide(model, padding, 5) },
 			new UiResponsiveVariant { MinAspect = 3.6, Content = Wide(model, padding, 4) },
 			new UiResponsiveVariant { MinAspect = 3.0, Content = Wide(model, padding, 3) },
 			new UiResponsiveVariant { MinAspect = 2.5, Content = Wide(model, padding, 2) },
@@ -52,7 +52,7 @@ internal static class WeatherView
 		UiElement[] children = days > 0
 			? [Current(model, 0.42, 0.15, 0.12), Icon(model, 0.62), Forecast(model, days, horizontal: true, 0.15, 0.32, 0.14)]
 			: [Current(model, 0.42, 0.15, 0.12), Icon(model, 0.62)];
-		return Sky(model, padding, wide: true, "wide", UiComponentDirections.Horizontal, children);
+		return Sky(model, padding, wide: true, $"wide-{maxDays}", UiComponentDirections.Horizontal, children);
 	}
 
 	/// <summary>A square or landscape tile at least two cells high: current conditions above a forecast row.</summary>
@@ -65,7 +65,7 @@ internal static class WeatherView
 			Icon(model, 0.36),
 		]);
 		UiElement[] children = days > 0 ? [top, Forecast(model, days, horizontal: true, 0.065, 0.15, 0.06)] : [top];
-		return Sky(model, padding, wide, "stacked", UiComponentDirections.Vertical, children);
+		return Sky(model, padding, wide, $"stacked-{maxDays}", UiComponentDirections.Vertical, children);
 	}
 
 	/// <summary>A portrait tile: current conditions on top, forecast days as a list.</summary>
@@ -77,13 +77,13 @@ internal static class WeatherView
 			Key = "top",
 			Children =
 			[
-				Row("headline", UiComponentJustify.SpaceBetween, [Temperature(model, 0.34), Icon(model, 0.42)]),
+				Row("now", UiComponentJustify.SpaceBetween, [Temperature(model, 0.34), Icon(model, 0.42)]),
 				Headline(model, 0.12),
 				HighLow(model, 0.1),
 			],
 		};
 		UiElement[] children = days > 0 ? [top, Forecast(model, days, horizontal: false, 0.12, 0.2, 0.11)] : [top];
-		return Sky(model, padding, wide: false, "tall", UiComponentDirections.Vertical, children);
+		return Sky(model, padding, wide: false, $"tall-{maxDays}", UiComponentDirections.Vertical, children);
 	}
 
 	private static UiButton Sky(WeatherViewModel model, UiSize padding, bool wide, string key, string direction, IReadOnlyList<UiElement> children) => new()
@@ -96,6 +96,7 @@ internal static class WeatherView
 		Padding = padding,
 		Direction = direction,
 		Justify = UiComponentJustify.SpaceBetween,
+		Align = direction == UiComponentDirections.Horizontal ? UiComponentAlignments.Center : UiComponentAlignments.Stretch,
 		Children = children,
 	};
 
@@ -165,7 +166,7 @@ internal static class WeatherView
 		Justify = UiComponentJustify.SpaceBetween,
 		Background = Strip,
 		Padding = 0.03,
-		Fill = horizontal,
+		Gap = 0.05,
 		Children = Enumerable.Range(1, days).Select(day => ForecastDay(model, day, horizontal, label, icon, temperatures)).ToArray(),
 	};
 

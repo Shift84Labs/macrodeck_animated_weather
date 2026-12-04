@@ -21,8 +21,12 @@ internal sealed class ArtLibrary(ILogger logger) : IDisposable
 	private readonly Lock _gate = new();
 	private IUiResourceRegistry? _registry;
 
+	/// <summary>The attached library, for developer previews, which are static and cannot take services.</summary>
+	internal static ArtLibrary? Attached { get; private set; }
+
 	internal void Attach(IUiResourceRegistry registry)
 	{
+		Attached = this;
 		List<ArtEntry> held;
 		lock (_gate)
 		{

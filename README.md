@@ -10,9 +10,31 @@ Status: early development. Not yet in the Macro Deck Store.
 
 | Acronym | Meaning |
 | --- | --- |
+| CC BY | Creative Commons Attribution license |
 | CLI | Command-line interface (`macrodeck-plugin`) |
+| HTTPS | HTTP over TLS |
 | MIT | The MIT License |
 | SDK | Software development kit |
+
+## Using the widget
+
+Add an **Animated Weather** widget to a deck, open its settings and pick a location: type a city name and choose
+from the matches, or type latitude and longitude such as `52.52, 13.41`. The other settings:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Units | °F | °F or °C |
+| Forecast days | 5 | Days after today, 0 to 7, shown when the tile has room |
+| Animate background | On | Off shows still pictures, for less motion |
+
+The layout follows the tile's size and shape: a 1x1 tile shows the temperature, icon and condition; wider,
+taller and larger tiles add today's high and low and the forecast. When the data is more than 30 minutes old
+(for example during an outage), the tile shows its age.
+
+Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed CC BY 4.0. The plugin's only network
+traffic is HTTPS to Open-Meteo's forecast and geocoding APIs: at most one forecast request per location and
+unit every 15 minutes, shared by every tile showing that place, and a city search while you type in the
+settings. No telemetry.
 
 ## Build and run
 

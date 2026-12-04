@@ -17,6 +17,24 @@
 | WMO | World Meteorological Organization |
 | WSL | Windows Subsystem for Linux |
 
+## Status (2026-12-04): Stage 5 checkpoint, real-host test next
+
+Branch `feature/stage5_widget` (local, not pushed). Stage 4 art is approved and committed on `main`.
+
+Done:
+
+- Widget code: `src/AnimatedWeather/Weather/` (Open-Meteo client, WMO map, shared 15 minute feeds with storage
+  cache and backoff), `Art/ArtLibrary.cs` (register on demand, release 60 s after last use), `Widget/` (settings,
+  responsive view, config view with city search, per-tile session, previews). Spike code and the template's
+  example action are removed.
+- `dotnet build`: 0 warnings, 0 errors. `dotnet test`: 27 passed.
+- `macrodeck-plugin test`: exit 0, 27 passed, 0 failed, 23 skipped (capabilities the plugin does not declare).
+- `macrodeck-plugin preview render` at 1x1, 2x1, 2x2, 4x1, 4x2, 1x2 and 3x3: every layout builds. The CLI often
+  captures before the larger art finishes uploading, so scenes and icons can be missing in its PNGs.
+
+Not verified yet (needs the real host and Brent): the settings view and city search in Macro Deck, art in real
+tiles, all layouts on the deck, the phone browser, and day/night and outage behavior over time.
+
 ## Status (2026-12-04): Stage 4 STOP
 
 Stage 3 done: Open-Meteo only, location per widget (`docs/weather_data.md`).

@@ -96,26 +96,38 @@ internal sealed class WidgetSession : IAsyncDisposable
 	}
 }
 
-/// <summary>Layouts for `macrodeck-plugin preview`. Art is not registered there, so tiles show the fallback color.</summary>
+/// <summary>
+/// Scenarios for `macrodeck-plugin preview` and the developer preview list. They borrow the running plugin's
+/// art library when there is one; the lease is never released, which is fine for a developer preview.
+/// </summary>
 internal static class WeatherPreviews
 {
-	private static UiElement Sample(Func<WidgetSettings, WidgetSettings> adjust)
+	private static readonly CultureInfo _culture = CultureInfo.GetCultureInfo("en-US");
+
+	private static UiElement Build(WeatherReport? report, WidgetSettings settings)
 	{
-		var report = SampleWeather.Report(DateTimeOffset.UtcNow);
-		var settings = adjust(WidgetSettings.Default with { Location = new WeatherLocation(0, 0, "Sample") });
-		var model = new WeatherViewModel(() => report, () => false, () => report.FetchedAt, settings, CultureInfo.GetCultureInfo("en-US"), _ => null);
+		var art = ArtLibrary.Attached;
+		art?.Acquire(ArtNames.For(report, settings));
+		var model = new WeatherViewModel(() => report, () => false, () => report?.FetchedAt ?? DateTimeOffset.UtcNow, settings, _culture,
+			name => art?.Handle(name).Value);
 		return WeatherView.Build(model, UiWidgetSafeArea.LengthFor(UiWidgetSafeArea.DefaultCornerRadius));
 	}
 
+	private static WidgetSettings Located => WidgetSettings.Default with { Location = new WeatherLocation(0, 0, "Sample") };
+
 	[UiPreview("Five days", Profile = UiPreviewProfiles.Widget)]
-	public static UiElement FiveDays() => Sample(settings => settings);
+	public static UiElement FiveDays() => Build(SampleWeather.Report(DateTimeOffset.UtcNow), Located);
 
 	[UiPreview("No forecast", Profile = UiPreviewProfiles.Widget)]
-	public static UiElement NoForecast() => Sample(settings => settings with { ForecastDays = 0 });
+	public static UiElement NoForecast() => Build(SampleWeather.Report(DateTimeOffset.UtcNow), Located with { ForecastDays = 0 });
+
+	[UiPreview("Thunderstorm night", Profile = UiPreviewProfiles.Widget)]
+	public static UiElement StormNight()
+	{
+		var sample = SampleWeather.Report(DateTimeOffset.UtcNow);
+		return Build(sample with { Current = new CurrentWeather(61, 95, IsDay: false) }, Located);
+	}
 
 	[UiPreview("No location", Profile = UiPreviewProfiles.Widget)]
-	public static UiElement NoLocation() =>
-		WeatherView.Build(
-			new WeatherViewModel(() => null, () => false, () => DateTimeOffset.UtcNow, WidgetSettings.Default, CultureInfo.GetCultureInfo("en-US"), _ => null),
-			UiWidgetSafeArea.LengthFor(UiWidgetSafeArea.DefaultCornerRadius));
+	public static UiElement NoLocation() => Build(null, WidgetSettings.Default);
 }

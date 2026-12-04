@@ -44,3 +44,9 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-04: The unknown-condition icon (Meteocons not-available) is tinted white in the widget so it shows on night skies.
 - 2026-12-04: Heavy-cloud scenes use cached cloud sprites whose undersides fade into the sky (no scalloped bottoms); fair-weather cloud size follows tile area (sqrt of width x height) so wide tiles match square ones.
 - 2026-12-04: Full art set baked into src/AnimatedWeather/Art: scenes/ (20 scenes x square and wide, animated plus still, 80 files) and icons/ (29 icons, animated plus still, 58 files), 40.7 MiB, largest file 1.85 MiB.
+- 2026-12-04: Stage 5 work happens on branch `feature/stage5_widget`, per the template's workflow rule (no work on `main`).
+- 2026-12-04: Widget type local id is `weather`, replacing the spike's `sky-spike`; spike tiles on the test deck need removing.
+- 2026-12-04: Settings are a custom widget configuration view (HasConfiguration) with a searchable dynamic choice backed by Open-Meteo geocoding; typed coordinates also work. The location is stored as one string, "latitude,longitude|name".
+- 2026-12-04: Forecast starts tomorrow (today's high and low sit under the condition), up to 7 days, so the plugin fetches 8 days. Forecast icons are still frames.
+- 2026-12-04: A tile leases both scene shapes, because the client picks the layout and the plugin never learns the tile size. Art is released 60 s after the last tile stops showing it.
+- 2026-12-04: Tiles share a feed by location rounded to 0.01 degrees (about 1 km) and unit. Failed fetches back off 1, 2, 4, 8, then 15 minutes; the tile shows the data age once it passes 30 minutes.
