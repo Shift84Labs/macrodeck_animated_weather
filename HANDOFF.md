@@ -43,7 +43,6 @@ Bugs found and fixed today, each with a test (details in DECISIONS.md):
 Still open:
 
 - Web deck client and phone: the client asks for a pairing code, which only Brent enters.
-- The test widget is now 4x3 cells; it was 2x2 earlier on 2026-12-07. Cause unknown: Claude did not resize it.
 - `tools/sky_scenes/preview.html` still uses the old scene names.
 - Then the Stage 5 STOP review.
 
@@ -148,5 +147,5 @@ Stage 1 (toolchain) done. Stage 2 (feasibility spike) done except the phone chec
 
 ## Next step
 
-Brent pairs the web client or phone and checks the tile, and says whether the test tile's 4x3 size was his
-change. Then the Stage 5 STOP review. Stage 6 (publish) follows, with a STOP before each outward step.
+Brent pairs the web client or phone and checks the tile (the test widget is 4x3; Brent resized it from 2x2
+on 2026-12-07). Then the Stage 5 STOP review. Stage 6 (publish) follows, with a STOP before each outward step.
