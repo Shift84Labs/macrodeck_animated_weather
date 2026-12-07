@@ -27,10 +27,13 @@ internal sealed class WeatherConfigView
 	private readonly UiState<string> _query = new("");
 
 	/// <summary>
-	/// The picked place. Bound so the SDK tracks it: an unbound required choice never learns the picked value,
-	/// stays invalid, and Macro Deck refuses to save.
+	/// The saved settings. Each input is bound because Macro Deck saves the values the plugin's view holds: an
+	/// unbound input never reports its value, so a change to it is dropped and a required one stays invalid.
 	/// </summary>
 	private readonly UiState<string> _location;
+	private readonly UiState<string> _units;
+	private readonly UiState<double> _forecastDays;
+	private readonly UiState<bool> _animate;
 	private readonly UiState<IReadOnlyList<WeatherLocation>> _results = new([]);
 	private readonly UiState<bool> _searching = new(false);
 	private readonly UiState<string?> _message = new(null);
@@ -41,6 +44,9 @@ internal sealed class WeatherConfigView
 		_logger = logger.ForContext<WeatherConfigView>();
 		_current = current;
 		_location = new UiState<string>(current.Location?.Encode() ?? "");
+		_units = new UiState<string>(current.Unit == TemperatureUnit.Celsius ? WidgetSettings.Celsius : WidgetSettings.Fahrenheit);
+		_forecastDays = new UiState<double>(current.ForecastDays);
+		_animate = new UiState<bool>(current.Animate);
 		_client = client;
 		_culture = culture;
 	}
@@ -89,6 +95,7 @@ internal sealed class WeatherConfigView
 					Key = WidgetSettings.UnitsKey,
 					Label = UiText.Of(Strings.Settings.Units.Label()),
 					Segmented = true,
+					Binding = Bind.To(_units),
 					DefaultValue = UiValue.Of(WidgetSettings.Fahrenheit),
 					Options = UiValue.Of<IReadOnlyList<UiOption>>(
 					[
@@ -105,6 +112,7 @@ internal sealed class WeatherConfigView
 					Max = WidgetSettings.MaxForecastDays,
 					Step = 1,
 					ShowSlider = true,
+					Binding = Bind.To(_forecastDays),
 					DefaultValue = UiValue.Of<double>(WidgetSettings.DefaultForecastDays),
 				},
 				new UiBooleanInput
@@ -112,6 +120,7 @@ internal sealed class WeatherConfigView
 					Key = WidgetSettings.AnimateKey,
 					Label = UiText.Of(Strings.Settings.Animate.Label()),
 					Description = UiText.Of(Strings.Settings.Animate.Description()),
+					Binding = Bind.To(_animate),
 					DefaultValue = UiValue.Of(true),
 				},
 			],

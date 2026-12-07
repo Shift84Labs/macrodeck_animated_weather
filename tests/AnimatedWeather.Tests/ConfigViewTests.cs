@@ -103,6 +103,28 @@ public sealed class ConfigViewTests
 		Assert.That(location.Properties.ContainsKey("invalid") && location.Properties["invalid"].GetBoolean(), Is.False);
 	}
 
+	/// <summary>
+	/// Macro Deck saves the values the plugin's view holds, and an unbound input never tells the view its value,
+	/// so a change to it is silently dropped on save.
+	/// </summary>
+	[TestCase("units", "\"celsius\"", "\"celsius\"")]
+	[TestCase("forecast_days", "3", "3")]
+	[TestCase("animate", "false", "false")]
+	public async Task A_changed_setting_reaches_the_view(string key, string sent, string expected)
+	{
+		var client = new OpenMeteoClient(new StubFactory(new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Results) })));
+		var root = WeatherConfigView.Build(WidgetSettings.Default, client, System.Globalization.CultureInfo.GetCultureInfo("en-US"), new LoggerConfiguration().CreateLogger());
+		using var view = new UiView(new UiSurface { Kind = UiSurfaceKinds.Config, SessionMode = UiSessionModes.Shared }, root);
+		var input = Find(view.Tree.Root, node => node.Id == key);
+		Assert.That(input.Properties.ContainsKey("events"), Is.True, $"{key} is not bound");
+
+		view.Dispatch(new UiEvent { NodeId = input.Id, Name = "change", Data = JsonDocument.Parse(sent).RootElement });
+		await view.WhenIdleAsync();
+
+		var after = Find(view.Tree.Root, node => node.Id == key);
+		Assert.That(after.Properties["value"].GetRawText(), Is.EqualTo(expected));
+	}
+
 	private static void Dump(UiNode node, string indent)
 	{
 		TestContext.Out.WriteLine($"{indent}{node.Id} [{node.Type}] {string.Join(" ", node.Properties.Keys)}");
