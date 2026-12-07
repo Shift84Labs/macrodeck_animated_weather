@@ -136,4 +136,7 @@
   <data name="Settings.Search.NoMatches" xml:space="preserve">
     <value>No places found. Try another spelling or nearby town.</value>
   </data>
+  <data name="Settings.Search.Failed" xml:space="preserve">
+    <value>Could not reach Open-Meteo to search. Check the internet connection and try again.</value>
+  </data>
 </root>

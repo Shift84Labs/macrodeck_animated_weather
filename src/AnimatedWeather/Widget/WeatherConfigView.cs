@@ -183,7 +183,8 @@ internal sealed class WeatherConfigView
 		}
 		catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
 		{
-			_message.Value = exception.Message;
+			// The exception text stays in the log; the user gets a message they can act on.
+			_message.Value = Resolve(Strings.Settings.Search.Failed());
 			_logger.Warning("Place search failed: {Error}", exception.Message);
 		}
 		finally
@@ -207,7 +208,7 @@ internal sealed class WeatherConfigView
 	/// <summary>An input's error is plain text, so a catalog string is resolved here, falling back to English.</summary>
 	private string Resolve(LocalizedString text)
 	{
-		var key = text.Key.ToString();
+		var key = text.Key.Name;
 		return Strings.LocalizationCatalog.TryGetTemplate(_culture.TwoLetterISOLanguageName, key, out var local) ? local
 			: Strings.LocalizationCatalog.TryGetTemplate("en", key, out var english) ? english
 			: key;
