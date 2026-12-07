@@ -15,8 +15,46 @@
 | TLS | Transport Layer Security |
 | UI | User interface |
 | MiB | Mebibyte (1,048,576 bytes) |
+| AI | Artificial intelligence |
+| SPDX | Software Package Data Exchange (license identifiers) |
 | WMO | World Meteorological Organization |
 | WSL | Windows Subsystem for Linux |
+
+## Status (2026-12-07): Stage 5 STOP
+
+Stage 5 is ready for Brent's review. Branch `feature/stage5_widget`, local, not pushed, working tree clean.
+
+| Check | Result |
+| --- | --- |
+| Release build | 0 warnings, 0 errors (analyzers on) |
+| `dotnet test` | 36 passed |
+| `macrodeck-plugin test` | 27 passed, 0 failed, 23 skipped (capabilities the plugin does not declare) |
+| Real host | Search, save, every setting, Animate off and on, all layouts, night art, age line (below) |
+| Web client and phone | Not tested: skipped by Brent at this STOP |
+
+Store gate, checked 2026-12-07 against Creator Guidelines version 7 (all 14 sections read):
+
+| # | Rule | Result |
+| --- | --- | --- |
+| 1 | Creator Guidelines | Holds for the code. Fixed during the review: a failed place search showed the raw exception text (section 6); now a plain message. Stage 6 items below. |
+| 2 | No blocked package | Holds: the blocked list is empty. |
+| 3 | SDK at least the minimum | Holds: 3.1.0, minimum 3.0.0. |
+| 4 | Only allowed Macro Deck packages | Holds: all 10 `MacroDeck.*` packages in the graph are on the allowed list. |
+| 5 | Manifest author, license, repository | Holds: publisher `Shift84Labs`, `MIT`, `https://github.com/Shift84Labs/macrodeck_animated_weather`. |
+| 6 | Conformance suite | Holds locally on linux-x64; the publishing workflow runs it per platform. |
+
+Guidelines items for Stage 6, each needing Brent:
+
+- Public repository (section 1), and the README badge from the Creator Portal (sections 1 and 10).
+- AI declaration in the manifest and the Creator Portal (section 9): code, docs and the scene art (drawn by
+  AI-assisted code) were made with AI help. An inaccurate declaration counts as misleading. The manifest
+  schema URL did not return JSON, so the manifest field name is still to confirm.
+- Package icon (section 10): `Assets/icon.svg` is still the plain sun-and-cloud from the scaffold. It fits the
+  theme but was not designed for this plugin; consider one drawn from our own art.
+- Screenshots of real tiles and a store description with requirements (internet, Open-Meteo) and limits
+  (section 10).
+- Section 6 asks the publisher to test in a representative environment: the phone or web client check is
+  still owed before publishing.
 
 ## Status (2026-12-07): Stage 5 real-host test mostly done
 
@@ -147,5 +185,7 @@ Stage 1 (toolchain) done. Stage 2 (feasibility spike) done except the phone chec
 
 ## Next step
 
-Brent pairs the web client or phone and checks the tile (the test widget is 4x3; Brent resized it from 2x2
-on 2026-12-07). Then the Stage 5 STOP review. Stage 6 (publish) follows, with a STOP before each outward step.
+Brent reviews Stage 5 (status above). On his go-ahead, Stage 6 (publish), with a STOP before each outward
+step: merge to `main`, push, make the repository public, Creator Portal project (reconfirm the Package ID
+first), icon, screenshots, AI declaration, README badge. The phone or web client check is still owed before
+release. The test widget is 4x3 because Brent resized it. Stage 6 (publish) follows, with a STOP before each outward step.
