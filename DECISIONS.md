@@ -12,7 +12,9 @@ Dated, one line per decision. Newest at the bottom.
 | SMIL | Synchronized Multimedia Integration Language (SVG animation) |
 | ID | Identifier |
 | MIT | The MIT License |
+| px | CSS pixels |
 | SDK | Software development kit |
+| UI | User interface |
 | WSL | Windows Subsystem for Linux |
 
 ## Log
@@ -25,7 +27,7 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-03: Platforms `win-x64` and `linux-x64` only, the two that can be tested on this machine. `osx-arm64` left out until someone can test it.
 - 2026-12-03: Template README moved to `docs/template_guide.md`; `README.md` now describes this plugin.
 - 2026-12-03: Spike art format WebP, not GIF: about 5x smaller and no palette banding. Pending the phone check.
-- 2026-12-03: Commits carry no AI co-author trailer, per the template's AGENTS.md. Confirmed by Brent 2026-12-04 (commit 94403b6 has one by mistake; left in local history).
+- 2026-12-03: Commits carry no AI co-author trailer, per the template's AGENTS.md. Confirmed by Brent 2026-12-04. The one commit that had a trailer by mistake was cleaned in the 2026-12-07 history rewrite.
 - 2026-12-03: Widget is scalable to any tile size and shape (replaces the fixed 3x4 target from the first prompt).
 - 2026-12-03: Design direction (prototype, pending final go-ahead): full-bleed animated sky scene per condition, written as our own canvas code in `tools/sky_scenes/`, with an animated Meteocons (MIT) condition icon on top.
 - 2026-12-03: Background motion at 0.5x of the first prototype, so one seamless loop is 12 s. Rain streaks stay at 1.0x; clouds in rain and storm scenes run at 0.5x like the rest.
@@ -46,7 +48,14 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-04: Full art set baked into src/AnimatedWeather/Art: scenes/ (20 scenes x square and wide, animated plus still, 80 files) and icons/ (29 icons, animated plus still, 58 files), 40.7 MiB, largest file 1.85 MiB.
 - 2026-12-04: Stage 5 work happens on branch `feature/stage5_widget`, per the template's workflow rule (no work on `main`).
 - 2026-12-04: Widget type local id is `weather`, replacing the spike's `sky-spike`; spike tiles on the test deck need removing.
-- 2026-12-04: Settings are a custom widget configuration view (HasConfiguration) with a searchable dynamic choice backed by Open-Meteo geocoding; typed coordinates also work. The location is stored as one string, "latitude,longitude|name".
+- 2026-12-04: Settings are a custom widget configuration view (HasConfiguration) with a searchable dynamic choice backed by Open-Meteo geocoding; typed coordinates also work. The location is stored as one string, "latitude,longitude|name". (Search UI superseded 2026-12-07.)
 - 2026-12-04: Forecast starts tomorrow (today's high and low sit under the condition), up to 7 days, so the plugin fetches 8 days. Forecast icons are still frames.
 - 2026-12-04: A tile leases both scene shapes, because the client picks the layout and the plugin never learns the tile size. Art is released 60 s after the last tile stops showing it.
 - 2026-12-04: Tiles share a feed by location rounded to 0.01 degrees (about 1 km) and unit. Failed fetches back off 1, 2, 4, 8, then 15 minutes; the tile shows the data age once it passes 30 minutes.
+- 2026-12-07: Place search is a transient "Find a place" text field (searches 600 ms after typing stops) plus a Search button, filling a required Location choice shown as cards. In a closed dropdown the results were easy to miss.
+- 2026-12-07: Every saved settings input is bound to plugin state (`Binding = Bind.To(...)`). Macro Deck saves the values the plugin's view holds and the SDK validates there, so an unbound input never reports its value: its changes are dropped on save, and a required one stays "is required" forever.
+- 2026-12-07: ArtLibrary never sets an art handle while holding its own lock. Setting a UI state takes the view's sync lock, and a rendering view holds that lock while it asks for a handle, so the old code deadlocked the plugin when an upload finished mid-render. Handles are published after the lock, newest version wins.
+- 2026-12-07: Macro Deck shrinks text to fit but can stop 1 to 2 px short and show an ellipsis, so the 1x1, portrait and one-row wide layouts leave a few pixels spare for the widest values ("-40°", "Thunderstorm with hail"). The condition wraps to two lines on 1x1, portrait and 2x2; one-row wide tiles keep it to one line.
+- 2026-12-07: The forecast strip is a button with the tile corner, so its radius matches the tile. Macro Deck rounds buttons, never stacks.
+- 2026-12-07: Plugin logs for searches and view requests are Debug only and never include typed text or widget data, since those hold the user's location.
+- 2026-12-07: Examples, placeholders and tests use Berlin. Local history was rewritten before the first push to remove the maintainer's area from earlier commits; the old objects and the backup were deleted.

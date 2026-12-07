@@ -18,8 +18,9 @@ Status: early development. Not yet in the Macro Deck Store.
 
 ## Using the widget
 
-Add an **Animated Weather** widget to a deck, open its settings and pick a location: type a city name and choose
-from the matches, or type latitude and longitude such as `52.52, 13.41`. The other settings:
+Add an **Animated Weather** widget to a deck, open its settings and pick a location: type a city name in
+**Find a place** and pick one of the result cards, or type latitude and longitude such as `52.52, 13.41`. Then
+save. The other settings:
 
 | Setting | Default | What it does |
 | --- | --- | --- |

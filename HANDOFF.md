@@ -13,9 +13,39 @@
 | px | CSS pixels |
 | SDK | Software development kit |
 | TLS | Transport Layer Security |
+| UI | User interface |
 | MiB | Mebibyte (1,048,576 bytes) |
 | WMO | World Meteorological Organization |
 | WSL | Windows Subsystem for Linux |
+
+## Status (2026-12-07): Stage 5 real-host test mostly done
+
+Branch `feature/stage5_widget`, local, not pushed. Working tree clean. `dotnet build`: 0 warnings, 0 errors.
+`dotnet test`: 34 passed.
+
+Verified on the real host (Macro Deck 3.1.0, settings editor driven through the admin page in Chrome):
+
+- Place search: typing a city shows the matches as cards; picking one clears "Location is required"; Save works
+  and the tile shows live weather. The saved place reloads as the selected card.
+- Units, Forecast days and Animate background now save. Animate off swaps the scene and current icon to the
+  still frames; on brings the animation back.
+- Every layout, using Developer Tools, UI Previews at 150x150, 300x150, 150x300, 300x300, 450x300 and 600x300 for
+  all 6 scenarios (Five days, No forecast, Thunderstorm night, Longest text, Two hours old, No location): no
+  clipped text. Night art and the "2 h ago" age line render.
+- Forecast strip corners match the tile.
+
+Bugs found and fixed today, each with a test (details in DECISIONS.md):
+
+- Location, then Units, Forecast days and Animate were unbound, so their values never reached the saved data.
+- ArtLibrary deadlock: an art upload finishing mid-render froze the plugin; every tile and editor timed out.
+- Text clipped with an ellipsis on 1x1, portrait and one-row wide tiles.
+
+Still open:
+
+- Web deck client and phone: the client asks for a pairing code, which only Brent enters.
+- The test widget is now 4x3 cells; it was 2x2 earlier on 2026-12-07. Cause unknown: Claude did not resize it.
+- `tools/sky_scenes/preview.html` still uses the old scene names.
+- Then the Stage 5 STOP review.
 
 ## Status (2026-12-04): Stage 5 checkpoint, real-host test next
 
@@ -104,10 +134,19 @@ Stage 1 (toolchain) done. Stage 2 (feasibility spike) done except the phone chec
 - Pass an absolute `--state-directory`: a relative one resolves against the build output, where `dotnet clean` would delete the credential.
 - `AW_SPIKE_CYCLE=1` makes the spike tile cycle through the rain, partly cloudy and storm samples, 12 s each.
 - Developer Mode can be turned off between test sessions.
+- The settings editor is Macro Deck's admin web app at `http://127.0.0.1:<port>/admin` (the port from
+  `%TEMP%\macro-deck-host.port`). Brent signs in; after that it can be driven in Chrome, including the
+  Developer Tools, UI Previews tab.
+- In UI Previews, change scenario and size by clicking the buttons. Changing the URL hash does not re-render
+  the preview, so a script that only edits the hash measures a stale tile.
+- To find clipped text, compare each single-line text's measured width (canvas `measureText` with its computed
+  font) with its box width. `scrollWidth` misses text that ends in an ellipsis.
+- Restart the plugin with the task tools or by PID. `pkill -f "<pattern>"` also matches the shell running it
+  and kills that shell.
+- Host log: `%APPDATA%\MacroDeck\logs\host-YYYYMMDD.log`. Session open or flush timeouts there mean the plugin
+  is stuck, not the host.
 
 ## Next step
 
-On Brent's go-ahead: Stage 5 (the widget): layout per tile shape, settings (location search, units, forecast
-days, Animate background), Open-Meteo client with 15 minute cache, register art on demand, remove spike code,
-tests. Also update `tools/sky_scenes/preview.html` to the v2 scene names. Still open: phone browser check;
-whether the corrected original prompt differs in anything else.
+Brent pairs the web client or phone and checks the tile, and says whether the test tile's 4x3 size was his
+change. Then the Stage 5 STOP review. Stage 6 (publish) follows, with a STOP before each outward step.
