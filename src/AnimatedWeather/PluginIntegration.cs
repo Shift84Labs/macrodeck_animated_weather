@@ -73,6 +73,7 @@ internal sealed class PluginIntegration : IPluginIntegration, IWidgetTypeProvide
 	public Task<IUiSession?> CreateSessionAsync(UiSessionRequest request, CancellationToken cancellationToken)
 	{
 		var surface = request.Surface;
+		_logger.Debug("View requested: {Kind}", surface.Kind);
 		if (_weatherTypeId is null)
 		{
 			return Task.FromResult<IUiSession?>(null);
@@ -81,7 +82,7 @@ internal sealed class PluginIntegration : IPluginIntegration, IWidgetTypeProvide
 		if (UiWidgetSurface.IsConfigurationFor(surface, _weatherTypeId))
 		{
 			var current = WidgetSettings.Read(ConfigData(surface));
-			var config = WeatherConfigView.Build(current, _client, CultureOf(surface));
+			var config = WeatherConfigView.Build(current, _client, CultureOf(surface), _logger);
 			return Task.FromResult<IUiSession?>(new ViewSession(new UiView(surface, config)));
 		}
 
@@ -90,7 +91,8 @@ internal sealed class PluginIntegration : IPluginIntegration, IWidgetTypeProvide
 			return Task.FromResult<IUiSession?>(TileSession(surface, WidgetSession.ForSample(_art, CultureOf(surface))));
 		}
 
-		if (UiWidgetSurface.IsFor(surface, _weatherTypeId))
+		// A deck tile, or the settings editor's live preview, which carries the draft settings as its data.
+		if (IsWeatherType(surface))
 		{
 			var settings = WidgetSettings.Read(UiWidgetSurface.Data(surface));
 			return Task.FromResult<IUiSession?>(TileSession(surface, WidgetSession.ForWidget(settings, _weather, _art, CultureOf(surface))));

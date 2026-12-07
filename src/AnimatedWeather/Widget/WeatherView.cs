@@ -12,6 +12,7 @@ internal static class WeatherView
 {
 	private const string White = "#ffffff";
 	private const string Strip = "#0000004d";
+	private const string Clear = "#00000000";
 	private const string Fallback = "#33404f";
 
 	internal static UiElement Build(WeatherViewModel model, UiSize padding) => new UiResponsive
@@ -164,7 +165,7 @@ internal static class WeatherView
 		Key = "forecast",
 		Direction = horizontal ? UiComponentDirections.Horizontal : UiComponentDirections.Vertical,
 		Justify = UiComponentJustify.SpaceBetween,
-		Background = Strip,
+		Background = UiValue.From(() => model.Report is null ? Clear : Strip),
 		Padding = 0.03,
 		Gap = 0.05,
 		Children = Enumerable.Range(1, days).Select(day => ForecastDay(model, day, horizontal, label, icon, temperatures)).ToArray(),

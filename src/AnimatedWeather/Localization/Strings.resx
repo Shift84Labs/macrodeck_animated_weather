@@ -100,15 +100,6 @@
   <data name="Settings.Location.Label" xml:space="preserve">
     <value>Location</value>
   </data>
-  <data name="Settings.Location.Description" xml:space="preserve">
-    <value>Search for a city, or type latitude and longitude such as 52.52, 13.41. Weather data by Open-Meteo.com.</value>
-  </data>
-  <data name="Settings.Location.Placeholder" xml:space="preserve">
-    <value>City name</value>
-  </data>
-  <data name="Settings.Location.Coordinates" xml:space="preserve">
-    <value>Coordinates</value>
-  </data>
   <data name="Settings.Units.Label" xml:space="preserve">
     <value>Units</value>
   </data>
@@ -129,5 +120,20 @@
   </data>
   <data name="Settings.Animate.Description" xml:space="preserve">
     <value>Off shows still pictures, for less motion.</value>
+  </data>
+  <data name="Settings.Location.Description" xml:space="preserve">
+    <value>Pick a place from the search results. Weather data by Open-Meteo.com.</value>
+  </data>
+  <data name="Settings.Search.Label" xml:space="preserve">
+    <value>Find a place</value>
+  </data>
+  <data name="Settings.Search.Placeholder" xml:space="preserve">
+    <value>City name, or latitude and longitude such as 52.52, 13.41</value>
+  </data>
+  <data name="Settings.Search.Button" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Settings.Search.NoMatches" xml:space="preserve">
+    <value>No places found. Try another spelling or nearby town.</value>
   </data>
 </root>
