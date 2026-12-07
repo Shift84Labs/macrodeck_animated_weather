@@ -104,11 +104,11 @@ internal static class WeatherPreviews
 {
 	private static readonly CultureInfo _culture = CultureInfo.GetCultureInfo("en-US");
 
-	private static UiElement Build(WeatherReport? report, WidgetSettings settings)
+	private static UiElement Build(WeatherReport? report, WidgetSettings settings, DateTimeOffset? now = null)
 	{
 		var art = ArtLibrary.Attached;
 		art?.Acquire(ArtNames.For(report, settings));
-		var model = new WeatherViewModel(() => report, () => false, () => report?.FetchedAt ?? DateTimeOffset.UtcNow, settings, _culture,
+		var model = new WeatherViewModel(() => report, () => false, () => now ?? report?.FetchedAt ?? DateTimeOffset.UtcNow, settings, _culture,
 			name => art?.Handle(name).Value);
 		return WeatherView.Build(model, UiWidgetSafeArea.LengthFor(UiWidgetSafeArea.DefaultCornerRadius));
 	}
@@ -126,6 +126,26 @@ internal static class WeatherPreviews
 	{
 		var sample = SampleWeather.Report(DateTimeOffset.UtcNow);
 		return Build(sample with { Current = new CurrentWeather(61, 95, IsDay: false) }, Located);
+	}
+
+	/// <summary>
+	/// The most text the tile can hold: a three-character temperature, the longest condition name, and data
+	/// old enough to show the age line.
+	/// </summary>
+	[UiPreview("Longest text", Profile = UiPreviewProfiles.Widget)]
+	public static UiElement LongestText()
+	{
+		var now = DateTimeOffset.UtcNow;
+		var sample = SampleWeather.Report(now.AddHours(-2));
+		return Build(sample with { Current = new CurrentWeather(-40, 99, IsDay: true) }, Located, now);
+	}
+
+	/// <summary>Data from two hours ago, so the age line shows.</summary>
+	[UiPreview("Two hours old", Profile = UiPreviewProfiles.Widget)]
+	public static UiElement TwoHoursOld()
+	{
+		var now = DateTimeOffset.UtcNow;
+		return Build(SampleWeather.Report(now.AddHours(-2)), Located, now);
 	}
 
 	[UiPreview("No location", Profile = UiPreviewProfiles.Widget)]

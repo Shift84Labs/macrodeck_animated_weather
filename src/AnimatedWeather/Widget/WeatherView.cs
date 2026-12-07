@@ -34,16 +34,20 @@ internal static class WeatherView
 		Default = Stacked(model, padding, 4, wide: false),
 	};
 
-	/// <summary>1x1: temperature and icon, condition underneath.</summary>
+	/// <summary>
+	/// 1x1: temperature and icon, condition underneath. Macro Deck shrinks text to fit but can stop a pixel
+	/// short and clip it, so the sizes leave a few pixels spare for "-40°" beside the icon. A long condition
+	/// wraps to a second line.
+	/// </summary>
 	private static UiButton Compact(WeatherViewModel model, UiSize padding) =>
 		Sky(model, padding, wide: false, "compact", UiComponentDirections.Vertical,
 		[
 			Row("top", UiComponentJustify.SpaceBetween,
 			[
-				Temperature(model, 0.36),
-				Icon(model, 0.42),
+				Temperature(model, 0.26),
+				Icon(model, 0.30),
 			]),
-			Headline(model, 0.13),
+			Headline(model, 0.13, maxLines: 2),
 		]);
 
 	/// <summary>A short, wide tile: current conditions on the left, forecast days to the right.</summary>
@@ -51,8 +55,8 @@ internal static class WeatherView
 	{
 		var days = Math.Min(maxDays, model.Settings.ForecastDays);
 		UiElement[] children = days > 0
-			? [Current(model, 0.42, 0.15, 0.12), Icon(model, 0.62), Forecast(model, days, horizontal: true, 0.15, 0.32, 0.14)]
-			: [Current(model, 0.42, 0.15, 0.12), Icon(model, 0.62)];
+			? [Current(model, 0.36, 0.12, 0.1, headlineLines: 1), Icon(model, 0.56), Forecast(model, days, horizontal: true, 0.15, 0.32, 0.14)]
+			: [Current(model, 0.36, 0.12, 0.1, headlineLines: 1), Icon(model, 0.56)];
 		return Sky(model, padding, wide: true, $"wide-{maxDays}", UiComponentDirections.Horizontal, children);
 	}
 
@@ -62,7 +66,7 @@ internal static class WeatherView
 		var days = Math.Min(maxDays, model.Settings.ForecastDays);
 		var top = Row("top", UiComponentJustify.SpaceBetween,
 		[
-			Current(model, 0.26, 0.085, 0.075),
+			Current(model, 0.26, 0.085, 0.075, headlineLines: 2),
 			Icon(model, 0.36),
 		]);
 		UiElement[] children = days > 0 ? [top, Forecast(model, days, horizontal: true, 0.065, 0.15, 0.06)] : [top];
@@ -78,12 +82,12 @@ internal static class WeatherView
 			Key = "top",
 			Children =
 			[
-				Row("now", UiComponentJustify.SpaceBetween, [Temperature(model, 0.34), Icon(model, 0.42)]),
-				Headline(model, 0.12),
+				Row("now", UiComponentJustify.SpaceBetween, [Temperature(model, 0.26), Icon(model, 0.30)]),
+				Headline(model, 0.12, maxLines: 2),
 				HighLow(model, 0.1),
 			],
 		};
-		UiElement[] children = days > 0 ? [top, Forecast(model, days, horizontal: false, 0.12, 0.2, 0.11)] : [top];
+		UiElement[] children = days > 0 ? [top, Forecast(model, days, horizontal: false, 0.1, 0.16, 0.1)] : [top];
 		return Sky(model, padding, wide: false, $"tall-{maxDays}", UiComponentDirections.Vertical, children);
 	}
 
@@ -110,13 +114,17 @@ internal static class WeatherView
 		Children = children,
 	};
 
-	private static UiStack Current(WeatherViewModel model, double temperature, double headline, double detail) => new()
+	/// <summary>
+	/// Temperature, condition, today's high and low, and the age line once data is stale. A one-row-high tile
+	/// has no height for a wrapped condition, so it keeps the condition to one line.
+	/// </summary>
+	private static UiStack Current(WeatherViewModel model, double temperature, double headline, double detail, int headlineLines) => new()
 	{
 		Key = "current",
 		Children =
 		[
 			Temperature(model, temperature),
-			Headline(model, headline),
+			Headline(model, headline, headlineLines),
 			HighLow(model, detail),
 			Age(model, detail * 0.85),
 		],
@@ -134,13 +142,14 @@ internal static class WeatherView
 		MaxLines = 1,
 	};
 
-	private static UiTextRun Headline(WeatherViewModel model, double size) => Text("headline", UiText.FromLocalized(model.Headline), size);
+	private static UiTextRun Headline(WeatherViewModel model, double size, int maxLines = 1) =>
+		Text("headline", UiText.FromLocalized(model.Headline), size, maxLines);
 
 	private static UiTextRun HighLow(WeatherViewModel model, double size) => Text("high-low", UiText.From(model.HighLow), size);
 
 	private static UiTextRun Age(WeatherViewModel model, double size) => Text("age", UiText.Optional(model.Age), size);
 
-	private static UiTextRun Text(string key, UiText text, double size) => new()
+	private static UiTextRun Text(string key, UiText text, double size, int maxLines = 1) => new()
 	{
 		Key = key,
 		Text = text,
@@ -148,7 +157,7 @@ internal static class WeatherView
 		MinSize = size * 0.7,
 		Color = White,
 		Shadow = true,
-		MaxLines = 1,
+		MaxLines = maxLines,
 	};
 
 	/// <summary>The Meteocons "not available" icon is dark gray, so it is drawn white to show on night skies.</summary>
