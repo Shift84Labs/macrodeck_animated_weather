@@ -160,11 +160,16 @@ internal static class WeatherView
 		Tint = UiValue.Optional(() => model.IsUnknown ? UiValue.Of(White) : UiValue.None<string>()),
 	};
 
-	private static UiStack Forecast(WeatherViewModel model, int days, bool horizontal, double label, double icon, double temperatures) => new()
+	/// <summary>
+	/// The forecast strip. A button rather than a stack because Macro Deck only rounds buttons; the tile corner
+	/// gives it the same radius as the tile around it.
+	/// </summary>
+	private static UiButton Forecast(WeatherViewModel model, int days, bool horizontal, double label, double icon, double temperatures) => new()
 	{
 		Key = "forecast",
 		Direction = horizontal ? UiComponentDirections.Horizontal : UiComponentDirections.Vertical,
 		Justify = UiComponentJustify.SpaceBetween,
+		Corner = UiComponentButtonCorners.Tile,
 		Background = UiValue.From(() => model.Report is null ? Clear : Strip),
 		Padding = 0.03,
 		Gap = 0.05,
