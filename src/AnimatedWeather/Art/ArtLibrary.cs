@@ -10,6 +10,8 @@ namespace AnimatedWeather.Art;
 /// 48 MiB per-plugin quota, so nothing is registered up front. Art names are paths under Art/ without the
 /// extension, such as "scenes/rain_day_768x768" or "icons/clear_day_still".
 /// Handles live in states, so a view built before registration finishes picks the picture up when it lands.
+/// A handle is never set while <see cref="_gate"/> is held: setting a state takes the view's sync lock, and a
+/// rendering view holds that lock while it calls <see cref="Handle"/>, so doing both would deadlock the tile.
 /// </summary>
 internal sealed class ArtLibrary(ILogger logger) : IDisposable
 {
@@ -63,7 +65,7 @@ internal sealed class ArtLibrary(ILogger logger) : IDisposable
 				entry.References++;
 				entry.PendingRemoval?.Cancel();
 				entry.PendingRemoval = null;
-				if (entry.Handle.Peek() is null && !entry.Registering)
+				if (entry.Resource is null && !entry.Registering)
 				{
 					toRegister.Add(entry);
 				}
@@ -106,6 +108,7 @@ internal sealed class ArtLibrary(ILogger logger) : IDisposable
 		try
 		{
 			await Task.Delay(_releaseDelay, removal.Token).ConfigureAwait(false);
+			long version;
 			lock (_gate)
 			{
 				if (entry.References > 0 || entry.PendingRemoval != removal)
@@ -114,10 +117,12 @@ internal sealed class ArtLibrary(ILogger logger) : IDisposable
 				}
 
 				entry.PendingRemoval = null;
-				entry.Handle.Value = null;
+				entry.Resource = null;
+				version = ++entry.Version;
 				registry = _registry;
 			}
 
+			entry.Publish(null, version);
 			if (registry is not null)
 			{
 				await registry.RemoveAsync(entry.ResourceName).ConfigureAwait(false);
@@ -151,12 +156,19 @@ internal sealed class ArtLibrary(ILogger logger) : IDisposable
 		try
 		{
 			var handle = await registry.RegisterAsync(entry.ResourceName, EmbeddedArt.Read(entry.Name), "image/webp").ConfigureAwait(false);
+			long? version = null;
 			lock (_gate)
 			{
 				if (entry.References > 0)
 				{
-					entry.Handle.Value = handle;
+					entry.Resource = handle;
+					version = ++entry.Version;
 				}
+			}
+
+			if (version is { } current)
+			{
+				entry.Publish(handle, current);
 			}
 		}
 		catch (UiResourceException exception)
@@ -196,15 +208,40 @@ internal sealed class ArtLibrary(ILogger logger) : IDisposable
 
 	private sealed class ArtEntry(string name)
 	{
+		private readonly Lock _publish = new();
+		private long _published;
+
 		internal string Name { get; } = name;
 
 		/// <summary>Macro Deck resource names are kebab-case.</summary>
 		internal string ResourceName { get; } = name.Replace('/', '-').Replace('_', '-');
 
 		internal UiState<UiResource?> Handle { get; } = new(null);
+
+		/// <summary>The registered picture, guarded by the library lock; <see cref="Handle"/> follows it.</summary>
+		internal UiResource? Resource { get; set; }
+
+		/// <summary>Bumped under the library lock on every change, so a late publish cannot undo a newer one.</summary>
+		internal long Version { get; set; }
+
 		internal int References { get; set; }
 		internal bool Registering { get; set; }
 		internal CancellationTokenSource? PendingRemoval { get; set; }
+
+		/// <summary>Sets the handle outside the library lock. No code that holds a view lock takes this one.</summary>
+		internal void Publish(UiResource? value, long version)
+		{
+			lock (_publish)
+			{
+				if (version <= _published)
+				{
+					return;
+				}
+
+				_published = version;
+				Handle.Value = value;
+			}
+		}
 	}
 
 	private sealed class ArtLease(ArtLibrary library, IReadOnlyList<string> names) : IDisposable
