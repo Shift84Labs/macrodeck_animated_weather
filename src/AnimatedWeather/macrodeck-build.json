@@ -1,5 +1,9 @@
 {
   "version": 1,
+  "include": [
+    "Art/icons",
+    "Art/scenes"
+  ],
   "targets": {
     "win-x64": {
       "executable": "dotnet",

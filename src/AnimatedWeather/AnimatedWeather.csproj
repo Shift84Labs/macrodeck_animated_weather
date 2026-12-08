@@ -42,9 +42,11 @@
         <InternalsVisibleTo Include="AnimatedWeather.Tests" />
     </ItemGroup>
 
-    <!-- Generated sky art, embedded so the plugin never depends on files next to the executable. -->
+    <!-- Generated sky art as plain files. Copied next to the executable for development runs and tests, but
+         never into a platform's publish output: macrodeck-build.json packs Art/ once at the package root,
+         so a multi-platform package does not carry it per platform (see ArtFiles). -->
     <ItemGroup>
-        <EmbeddedResource Include="Art\**\*.webp" />
+        <None Include="Art\**\*.webp" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
     </ItemGroup>
 
 </Project>

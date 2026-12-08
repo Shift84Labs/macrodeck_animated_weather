@@ -46,13 +46,13 @@ public sealed class WmoCodeTests
 					var report = Report(code, isDay);
 					foreach (var name in ArtNames.For(report, settings with { Animate = animate }))
 					{
-						Assert.That(EmbeddedArt.Exists(name), Is.True, name);
+						Assert.That(ArtFiles.Exists(name), Is.True, name);
 					}
 				}
 			}
 		}
 
-		Assert.That(EmbeddedArt.Exists(ArtNames.Scene(null, ArtNames.Wide, animate: true)), Is.True);
+		Assert.That(ArtFiles.Exists(ArtNames.Scene(null, ArtNames.Wide, animate: true)), Is.True);
 	}
 
 	private static WeatherReport Report(int code, bool isDay) => new(

@@ -155,7 +155,7 @@ internal sealed class ArtLibrary(ILogger logger) : IDisposable
 
 		try
 		{
-			var handle = await registry.RegisterAsync(entry.ResourceName, EmbeddedArt.Read(entry.Name), "image/webp").ConfigureAwait(false);
+			var handle = await registry.RegisterAsync(entry.ResourceName, ArtFiles.Read(entry.Name), "image/webp").ConfigureAwait(false);
 			long? version = null;
 			lock (_gate)
 			{
@@ -174,6 +174,10 @@ internal sealed class ArtLibrary(ILogger logger) : IDisposable
 		catch (UiResourceException exception)
 		{
 			_logger.Warning("Could not register {Art} ({Code}): {Error}", entry.Name, exception.ErrorCode, exception.Message);
+		}
+		catch (IOException exception)
+		{
+			_logger.Warning("Could not read {Art}: {Error}", entry.Name, exception.Message);
 		}
 		finally
 		{
@@ -258,19 +262,33 @@ internal sealed class ArtLibrary(ILogger logger) : IDisposable
 	}
 }
 
-internal static class EmbeddedArt
+/// <summary>
+/// The baked art, shipped as plain files so a multi-platform package carries it once. Installed, the art sits at
+/// the package root (packed by "include" in macrodeck-build.json) and the executable two folders down in
+/// runtimes/&lt;rid&gt;/; in a development build or a test run it is copied next to the executable.
+/// </summary>
+internal static class ArtFiles
 {
-	internal static bool Exists(string name) =>
-		typeof(EmbeddedArt).Assembly.GetManifestResourceInfo(ResourceName(name)) is not null;
+	private static readonly Lazy<string> _root = new(Locate);
 
-	internal static byte[] Read(string name)
+	internal static string Root => _root.Value;
+
+	internal static bool Exists(string name) => File.Exists(PathOf(name));
+
+	internal static byte[] Read(string name) => File.ReadAllBytes(PathOf(name));
+
+	/// <summary>Every art name, such as "icons/clear_day_still", for tests and diagnostics.</summary>
+	internal static IEnumerable<string> Names() =>
+		Directory.EnumerateFiles(Root, "*.webp", SearchOption.AllDirectories)
+			.Select(path => Path.GetRelativePath(Root, path)[..^".webp".Length].Replace('\\', '/'))
+			.Order(StringComparer.Ordinal);
+
+	private static string PathOf(string name) => Path.Combine(Root, name.Replace('/', Path.DirectorySeparatorChar) + ".webp");
+
+	private static string Locate()
 	{
-		using var stream = typeof(EmbeddedArt).Assembly.GetManifestResourceStream(ResourceName(name))
-			?? throw new InvalidOperationException($"Embedded art '{name}' is missing.");
-		using var memory = new MemoryStream((int)stream.Length);
-		stream.CopyTo(memory);
-		return memory.ToArray();
+		var beside = Path.Combine(AppContext.BaseDirectory, "Art");
+		var packageRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "Art"));
+		return Directory.Exists(beside) ? beside : packageRoot;
 	}
-
-	private static string ResourceName(string name) => $"AnimatedWeather.Art.{name.Replace('/', '.')}.webp";
 }

@@ -20,6 +20,31 @@
 | WMO | World Meteorological Organization |
 | WSL | Windows Subsystem for Linux |
 
+## Status (2026-12-08): Stage 6 local prep done, first outward step next
+
+Stage 5 approved by Brent. Stage 6 choices (DECISIONS.md, 2026-12-08): Package ID reconfirmed, AI declaration
+`generatedAssets: true`, new icon (`docs/stage6_icon_preview.png`), release through Macro Deck's official
+workflow with one build per platform, art shipped once (package 43.8 MB instead of 85 MB).
+
+Done locally, nothing pushed:
+
+- `.github/workflows/release.yml`, manifest `ai` block, icon, README Store badge and releasing note.
+- Packed artifact validates at Publication level with 0 errors and 0 warnings; the packed layout ran against
+  the real host and every image loaded from the package-root `Art/` folder.
+
+Publish flow (docs.macro-deck.app, creator-portal pages):
+
+1. Create the GitHub repository and push (STOP).
+2. Make it public (STOP); the Creator Portal only offers public repositories.
+3. Brent creates the Creator Portal project (type Plugin / Integration, Package ID as above) and connects the
+   repository through the Macro Deck Platform App.
+4. Publish GitHub release `v1.0.0` (STOP); the workflow builds, tests and uploads the build.
+5. Brent: Create release in the portal (needs a hand-test tick: the phone or web client check happens here),
+   invite testers (up to 10), a week of daily use, then Submit for Review (STOP).
+
+CLI notes: `run --artifact` fails on Ubuntu (resolves `ubuntu.24.04-x64`, no fallback to `linux-x64`); launch the
+extracted DLL by absolute path instead. `run --executable` reads `manifest.json` beside the DLL, unlike the host.
+
 ## Status (2026-12-07): Stage 5 STOP
 
 Stage 5 is ready for Brent's review. Branch `feature/stage5_widget`, local, not pushed, working tree clean.

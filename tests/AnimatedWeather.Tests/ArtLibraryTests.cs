@@ -21,11 +21,7 @@ public sealed class ArtLibraryTests
 	[Test]
 	public async Task An_upload_finishing_during_a_render_does_not_deadlock()
 	{
-		var names = typeof(ArtLibrary).Assembly.GetManifestResourceNames()
-			.Where(name => name.StartsWith("AnimatedWeather.Art.icons.", StringComparison.Ordinal))
-			.Select(name => "icons/" + name["AnimatedWeather.Art.icons.".Length..^".webp".Length])
-			.Take(60)
-			.ToArray();
+		var names = ArtFiles.Names().Where(name => name.StartsWith("icons/", StringComparison.Ordinal)).Take(60).ToArray();
 		Assert.That(names, Is.Not.Empty);
 
 		var art = new ArtLibrary(new LoggerConfiguration().CreateLogger());
