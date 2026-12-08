@@ -20,13 +20,18 @@
 | WMO | World Meteorological Organization |
 | WSL | Windows Subsystem for Linux |
 
-## Status (2026-12-08): Stage 6 local prep done, first outward step next
+## Status (2026-12-08): Stage 6, pushed to the private repository; making it public is next (STOP)
+
+`main` is pushed to `Shift84Labs/macrodeck_animated_weather`: private, default branch `main`, the only branch
+on the remote (`feature/stage5_widget` stays local). No workflow ran: `release.yml` only fires on a published
+release. Pushing a workflow file needs the `workflow` scope on the `gh` token; it is added now.
+
 
 Stage 5 approved by Brent. Stage 6 choices (DECISIONS.md, 2026-12-08): Package ID reconfirmed, AI declaration
 `generatedAssets: true`, new icon (`docs/stage6_icon_preview.png`), release through Macro Deck's official
 workflow with one build per platform, art shipped once (package 43.8 MB instead of 85 MB).
 
-Done locally, nothing pushed:
+Done locally before the push:
 
 - `.github/workflows/release.yml`, manifest `ai` block, icon, README Store badge and releasing note.
 - Packed artifact validates at Publication level with 0 errors and 0 warnings; the packed layout ran against
@@ -34,7 +39,7 @@ Done locally, nothing pushed:
 
 Publish flow (docs.macro-deck.app, creator-portal pages):
 
-1. Create the GitHub repository and push (STOP).
+1. Create the GitHub repository and push (STOP). Done 2026-12-08.
 2. Make it public (STOP); the Creator Portal only offers public repositories.
 3. Brent creates the Creator Portal project (type Plugin / Integration, Package ID as above) and connects the
    repository through the Macro Deck Platform App.
