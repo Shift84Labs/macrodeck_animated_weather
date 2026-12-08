@@ -20,7 +20,14 @@
 | WMO | World Meteorological Organization |
 | WSL | Windows Subsystem for Linux |
 
-## Status (2026-12-08): Stage 6, repository public; Creator Portal project next (Brent)
+## Status (2026-12-08): Stage 6, portal project connected; GitHub release v1.0.0 next (STOP)
+
+Creator Portal project created (Draft, Plugin / Integration). Listing saved but not submitted: Summary,
+categories Information & Data and Utilities, tags weather, forecast, widget, animated, open-meteo, AI "Made
+with AI: only ships AI-created assets". README badge matches the portal's code. Repository connected under
+Builds; no builds yet. Tester builds stay installable for 30 days. Still needed before Submit for Review: at
+least one screenshot (1920 x 1080 recommended), the tester week.
+
 
 `main` is pushed to `Shift84Labs/macrodeck_animated_weather`, now public, default branch `main`, the only
 branch on the remote (`feature/stage5_widget` stays local). Before going public, the full history was scanned
@@ -45,7 +52,7 @@ Publish flow (docs.macro-deck.app, creator-portal pages):
 2. Make it public (STOP); the Creator Portal only offers public repositories. Done 2026-12-08.
 3. Brent creates the Creator Portal project at https://creators.macro-deck.app (sign-in redirects to
    auth.macro-deck.app; the docs overview page has no link to it), type Plugin / Integration, Package ID as above, and connects the
-   repository through the Macro Deck Platform App.
+   repository through the Macro Deck Platform App. Done 2026-12-08.
 4. Publish GitHub release `v1.0.0` (STOP); the workflow builds, tests and uploads the build.
 5. Brent: Create release in the portal (needs a hand-test tick: the phone or web client check happens here),
    invite testers (up to 10), a week of daily use, then Submit for Review (STOP).
