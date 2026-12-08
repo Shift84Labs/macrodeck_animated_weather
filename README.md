@@ -1,5 +1,12 @@
 # Animated Weather
 
+<a href="https://macro-deck.app/store/io.github.shift84labs.macrodeck-animated-weather">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://assets.macro-deck.app/branding/Open%20in%20the%20Macro%20Deck%20Store%20Badge%20Dark.png">
+    <img alt="Open in the Macro Deck Store" src="https://assets.macro-deck.app/branding/Open%20in%20the%20Macro%20Deck%20Store%20Badge%20Light.png" height="56">
+  </picture>
+</a>
+
 A Macro Deck 3.1 widget that shows the current weather and a short forecast over a looping sky animation
 matched to the condition, such as a blue sky with a few clouds drifting across for "Mainly clear" in the
 daytime.
@@ -59,6 +66,14 @@ macrodeck-plugin run --project src/AnimatedWeather --stub-host
 
 Running against a real Macro Deck, packing and debugging are covered in
 [docs/template_guide.md](docs/template_guide.md).
+
+## Releasing
+
+Publishing a GitHub release whose tag is the version, such as `v1.0.0`, runs
+[.github/workflows/release.yml](.github/workflows/release.yml). It calls Macro Deck's official publishing
+workflow, which builds and tests each platform, runs the conformance suite and uploads the build to the
+Creator Portal. The Macro Deck Store signs the package; no keys or secrets live in this repository.
+
 
 ## License
 

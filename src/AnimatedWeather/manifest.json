@@ -30,5 +30,11 @@
   "compatibility": {
     "macroDeck": ">=3.0.0-0"
   },
-  "homepage": "https://github.com/Shift84Labs/macrodeck_animated_weather"
+  "homepage": "https://github.com/Shift84Labs/macrodeck_animated_weather",
+  "ai": {
+    "interaction": false,
+    "generatedContent": false,
+    "generatedAssets": true,
+    "services": []
+  }
 }

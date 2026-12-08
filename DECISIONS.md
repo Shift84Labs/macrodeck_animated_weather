@@ -6,7 +6,9 @@ Dated, one line per decision. Newest at the bottom.
 
 | Acronym | Meaning |
 | --- | --- |
+| AI | Artificial intelligence |
 | CLI | Command-line interface (`macrodeck-plugin`) |
+| OIDC | OpenID Connect |
 | GIF | Graphics Interchange Format |
 | WebP | Google's WebP image format |
 | SMIL | Synchronized Multimedia Integration Language (SVG animation) |
@@ -59,3 +61,8 @@ Dated, one line per decision. Newest at the bottom.
 - 2026-12-07: The forecast strip is a button with the tile corner, so its radius matches the tile. Macro Deck rounds buttons, never stacks.
 - 2026-12-07: Plugin logs for searches and view requests are Debug only and never include typed text or widget data, since those hold the user's location.
 - 2026-12-07: Examples, placeholders and tests use Berlin. Local history was rewritten before the first push to remove the maintainer's area from earlier commits; the old objects and the backup were deleted.
+- 2026-12-08: Package ID `io.github.shift84labs.macrodeck-animated-weather` reconfirmed by Brent for the Creator Portal project.
+- 2026-12-08: Releases go through Macro Deck's official reusable workflow (`Macro-Deck-App/GitHub-Actions/.github/workflows/publish-plugin.yml@v1`), called from `.github/workflows/release.yml` on a published GitHub release, with `build-per-platform: true` so win-x64 and linux-x64 each build and test on their own runner. No secrets: it signs in with the run's GitHub OIDC token. The Store signs packages server-side; no creator key.
+- 2026-12-08: AI declaration in the manifest: `generatedAssets: true` (scene art drawn by AI-assisted code, AI-assisted UI texts); `interaction` and `generatedContent` false; no AI services.
+- 2026-12-08: New package icon drawn for the plugin: a rounded sky tile with sun and cloud in the scene colors, readable down to 20 px (`docs/stage6_icon_preview.png`). Replaces the scaffold's generic icon.
+- 2026-12-08: README carries the adaptive "Open in the Macro Deck Store" badge from the Creator Guidelines; check it against the Creator Portal's badge code once the project exists.
