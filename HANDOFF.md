@@ -43,7 +43,8 @@ Publish flow (docs.macro-deck.app, creator-portal pages):
 
 1. Create the GitHub repository and push (STOP). Done 2026-12-08.
 2. Make it public (STOP); the Creator Portal only offers public repositories. Done 2026-12-08.
-3. Brent creates the Creator Portal project (type Plugin / Integration, Package ID as above) and connects the
+3. Brent creates the Creator Portal project at https://creators.macro-deck.app (sign-in redirects to
+   auth.macro-deck.app; the docs overview page has no link to it), type Plugin / Integration, Package ID as above, and connects the
    repository through the Macro Deck Platform App.
 4. Publish GitHub release `v1.0.0` (STOP); the workflow builds, tests and uploads the build.
 5. Brent: Create release in the portal (needs a hand-test tick: the phone or web client check happens here),
