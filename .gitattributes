@@ -1,0 +1,9 @@
+# Check text out with LF on every OS. The Store merges one build per platform and refuses files outside
+# runtimes/<rid>/ that differ, and a Windows checkout with core.autocrlf would otherwise turn Assets/icon.svg
+# into CRLF on the win-x64 runner only.
+* text=auto eol=lf
+
+*.webp binary
+*.png binary
+*.gif binary
+*.ico binary
